@@ -173,7 +173,7 @@
     <string name="addFavorite">Add Favorite</string>
     <string name="advancedAudio">Advanced</string>
     <string name="allow">Allow</string>
-    <string name="app_name">Mumla Beta IW2DPO</string>
+    <string name="app_name">Mumlah</string>
     <string name="app_news">What\'s New</string>
     <string name="app_news_footer_on_startup">These news can be viewed again from the About page.</string>
     <string name="app_news_items_v3_7_0">• A lot of work was done to update Mumla for Android 15 and 16 (API 35 &amp; 36).\n
@@ -283,7 +283,7 @@
     <string name="drawer_server">All Channels</string>
     <string name="drawer_title_iw2dpo">Mumla</string>
     <string name="drawer_tokens">Access Tokens</string>
-    <string name="drawer_version_iw2dpo">VER : 29-11-2026-3</string>
+    <string name="drawer_version_iw2dpo">VER : 29-11-2026-4</string>
     <string name="echoCancellationDisabled">Disabled</string>
     <string name="echoCancellationMethod">Echo Cancellation</string>
     <string name="echoCancellationMethodSum">Reduce echo from your device\'s speaker while talking. Quality depends on the device.</string>

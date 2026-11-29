@@ -44,6 +44,13 @@ Opne Android studio and then choose :
 - Build → Generate App Bundles or APKs → Generate APKs
 
 
+Version 29-11-2026-4 (branch "master")
+Side menu: "VER : 29-11-2026-4"
+ICON NAME: the name under the app icon is now "Mumlah" (was "Mumla Beta IW2DPO",
+shown as "Mumla Bet..."). Changed app_name of the beta flavor.
+Files: app/src/beta/res/values/strings_notranslate.xml, strings_notranslate.xml (no Humla change).
+
+
 Version 29-11-2026-3 (branch "master")
 Side menu: "VER : 29-11-2026-3"
 IMPORT SERVERS: the file picker now shows ONLY JSON files (before also mumlah.apk
