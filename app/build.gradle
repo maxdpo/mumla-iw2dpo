@@ -102,7 +102,7 @@ android {
         }
         beta {
             dimension "release"
-            applicationId "se.lublin.mumla.beta"
+            applicationId "se.lublin.mumla" // IW2DPO 29-11-2026-1: was se.lublin.mumla.beta
         }
     }
 
@@ -156,6 +156,8 @@ android {
         if (variant.flavorName == "beta") {
             variant.outputs.each { output ->
                 output.versionCodeOverride = System.currentTimeSeconds() / 60
+                // IW2DPO 29-11-2026-1: APK file name mumlah.apk (was mumla-beta-debug.apk)
+                output.outputFileName = (variant.buildType.name == "debug") ? "mumlah.apk" : "mumlah-" + variant.buildType.name + ".apk"
             }
         }
     }

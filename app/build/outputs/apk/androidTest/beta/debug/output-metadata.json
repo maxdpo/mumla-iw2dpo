@@ -4,7 +4,7 @@
     "type": "APK",
     "kind": "Directory"
   },
-  "applicationId": "se.lublin.mumla.beta.test",
+  "applicationId": "se.lublin.mumla.test",
   "variantName": "betaDebugAndroidTest",
   "elements": [
     {

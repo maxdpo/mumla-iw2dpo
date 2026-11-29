@@ -44,6 +44,45 @@ Opne Android studio and then choose :
 - Build → Generate App Bundles or APKs → Generate APKs
 
 
+Version 29-11-2026-3 (branch "master")
+Side menu: "VER : 29-11-2026-3"
+IMPORT SERVERS: the file picker now shows ONLY JSON files (before also mumlah.apk
+and every other file was shown, creating confusion).
+- Picker filter: application/json, text/json, application/x-json, text/x-json.
+- Extra check: a file whose name does not end with .json is refused with a message.
+Files: servers/FavouriteServerListFragment.java, strings_notranslate.xml (no Humla change).
+GitHub check: mumla master 6a61995, humla iw2dpo-rogerbeep aeef76f = local folders.
+
+
+Version 29-11-2026-2 (branch "master")
+Side menu: "VER : 29-11-2026-2"
+IMPORT SERVERS BUG FIXED: the saved file mumla-servers.json could not be imported.
+- The file picker now shows ALL files (*/*): before, the filter application/json /
+  text/plain could hide or grey out mumla-servers.json (file written by the old
+  package se.lublin.mumla.beta, MIME type indexed differently on HYTERA P50 Android 12).
+- More tolerant reader: UTF-8 BOM, {"servers":[...]} or plain [...] array,
+  alternative keys (host/name/user).
+- In case of error a dialog shows the real cause (before: short toast).
+Files: servers/FavouriteServerListFragment.java, strings_notranslate.xml (no Humla change).
+Local folders checked: C:\mumla-iw2dpo = GitHub master 6a61995 (+ local changes),
+C:\humla-iw2dpo = GitHub iw2dpo-rogerbeep aeef76f.
+
+
+Version 29-11-2026-1 (branch "master")
+Side menu: "VER : 29-11-2026-1"
+NAMES CHANGED:
+- APK file: mumla-beta-debug.apk -> mumlah.apk
+  (app/build/outputs/apk/beta/debug/mumlah.apk)
+- Package (applicationId) of the beta flavor: se.lublin.mumla.beta -> se.lublin.mumla
+  (check with: adb shell pm list packages | findstr /i mumla)
+- Search provider authority of the beta flavor aligned to the new package
+  (it must be unique on the device, otherwise the APK does not install).
+NOTE: being a new package, Android installs it as a NEW app: uninstall the old
+se.lublin.mumla.beta (or keep both) and import the servers with Export/Import servers.
+It can not be installed together with the official Mumla (same package).
+Files: app/build.gradle, app/src/beta/AndroidManifest.xml,
+app/src/beta/res/xml/searchable.xml, strings_notranslate.xml (no Humla change).
+
 Version 25-11-2026-1 (branch "master")
 Side menu: "VER : 25-11-2026-1"
 BLUETOOTH OPTION BUG FIXED: the Bluetooth checkbox (channel menu) is now a SAVED
@@ -539,6 +578,6 @@ Version of this build
 versionName: <base-version>-IW2DPO-autoconnect-beta4 (e.g.,
 3.7.3-21-g477b337-IW2DPO-autoconnect-beta4[-debug])
 App name on the device: Mumla Beta IW2DPO
-Android Package (applicationId): se.lublin.mumla.beta — can be
+Android Package (applicationId): se.lublin.mumla.beta (se.lublin.mumla from 29-11-2026-1) — can be
 installed alongside the official version of Mumla, without
 conflicts.

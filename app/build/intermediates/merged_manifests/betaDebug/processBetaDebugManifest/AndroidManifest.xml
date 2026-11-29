@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="se.lublin.mumla.beta"
+    package="se.lublin.mumla"
     android:installLocation="auto"
-    android:versionCode="29927381"
-    android:versionName="161f9639-IW2DPO-autoconnect-beta4-debug" >
+    android:versionCode="29932725"
+    android:versionName="6a619955-IW2DPO-autoconnect-beta4-debug" >
 
     <uses-sdk
         android:minSdkVersion="21"
@@ -43,10 +43,10 @@
     </queries>
 
     <permission
-        android:name="se.lublin.mumla.beta.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        android:name="se.lublin.mumla.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         android:protectionLevel="signature" />
 
-    <uses-permission android:name="se.lublin.mumla.beta.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <uses-permission android:name="se.lublin.mumla.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
 
     <application
         android:name="se.lublin.mumla.app.MumlaApplication"
@@ -61,7 +61,7 @@
         android:theme="@style/Theme.Mumla" >
         <provider
             android:name="se.lublin.mumla.channel.ChannelSearchProvider"
-            android:authorities="se.lublin.mumla.beta.channel.ChannelSearchProvider"
+            android:authorities="se.lublin.mumla.channel.ChannelSearchProvider"
             android:exported="false" />
         <!-- requestLegacyExternalStorage still true: we keep using old code if Android < 30 -->
         <activity
@@ -183,7 +183,7 @@
         -->
         <provider
             android:name="it.iw2dpo.PingProvider"
-            android:authorities="se.lublin.mumla.beta.iw2dpo.ping"
+            android:authorities="se.lublin.mumla.iw2dpo.ping"
             android:exported="false" />
 
         <service
@@ -197,7 +197,7 @@
 
         <provider
             android:name="androidx.startup.InitializationProvider"
-            android:authorities="se.lublin.mumla.beta.androidx-startup"
+            android:authorities="se.lublin.mumla.androidx-startup"
             android:exported="false" >
             <meta-data
                 android:name="androidx.emoji2.text.EmojiCompatInitializer"

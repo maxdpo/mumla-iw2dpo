@@ -4,15 +4,15 @@
     "type": "MERGED_MANIFESTS",
     "kind": "Directory"
   },
-  "applicationId": "se.lublin.mumla.beta",
+  "applicationId": "se.lublin.mumla",
   "variantName": "betaDebug",
   "elements": [
     {
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 29927381,
-      "versionName": "161f9639-IW2DPO-autoconnect-beta4-debug",
+      "versionCode": 29932725,
+      "versionName": "6a619955-IW2DPO-autoconnect-beta4-debug",
       "outputFile": "AndroidManifest.xml"
     }
   ],

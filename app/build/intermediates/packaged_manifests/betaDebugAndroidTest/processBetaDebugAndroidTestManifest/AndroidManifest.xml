@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="se.lublin.mumla.beta.test" >
+    package="se.lublin.mumla.test" >
 
     <uses-sdk
         android:minSdkVersion="21"
@@ -10,8 +10,8 @@
         android:name="android.test.InstrumentationTestRunner"
         android:functionalTest="false"
         android:handleProfiling="false"
-        android:label="Tests for se.lublin.mumla.beta"
-        android:targetPackage="se.lublin.mumla.beta" />
+        android:label="Tests for se.lublin.mumla"
+        android:targetPackage="se.lublin.mumla" />
 
     <application
         android:debuggable="true"

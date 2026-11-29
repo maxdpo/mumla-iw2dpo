@@ -376,7 +376,7 @@ ADDED from C:\mumla-iw2dpo\app\src\main\AndroidManifest.xml:163:17-88
 provider#se.lublin.mumla.channel.ChannelSearchProvider
 ADDED from C:\mumla-iw2dpo\app\src\beta\AndroidManifest.xml:4:9-7:40
 	android:authorities
-		ADDED from C:\mumla-iw2dpo\app\src\beta\AndroidManifest.xml:6:13-85
+		ADDED from C:\mumla-iw2dpo\app\src\beta\AndroidManifest.xml:6:13-80
 	android:exported
 		ADDED from C:\mumla-iw2dpo\app\src\beta\AndroidManifest.xml:7:13-37
 	android:name
@@ -553,7 +553,7 @@ ADDED from [androidx.core:core:1.13.0] C:\Users\max\.gradle\caches\8.13\transfor
 		ADDED from [androidx.core:core:1.13.0] C:\Users\max\.gradle\caches\8.13\transforms\0a442df3b823586b7b45366d3f7198cf\transformed\core-1.13.0\AndroidManifest.xml:24:9-44
 	android:name
 		ADDED from [androidx.core:core:1.13.0] C:\Users\max\.gradle\caches\8.13\transforms\0a442df3b823586b7b45366d3f7198cf\transformed\core-1.13.0\AndroidManifest.xml:23:9-81
-permission#se.lublin.mumla.beta.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+permission#se.lublin.mumla.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.13.0] C:\Users\max\.gradle\caches\8.13\transforms\0a442df3b823586b7b45366d3f7198cf\transformed\core-1.13.0\AndroidManifest.xml:22:5-24:47
 	android:protectionLevel
 		ADDED from [androidx.core:core:1.13.0] C:\Users\max\.gradle\caches\8.13\transforms\0a442df3b823586b7b45366d3f7198cf\transformed\core-1.13.0\AndroidManifest.xml:24:9-44
@@ -563,7 +563,7 @@ uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.13.0] C:\Users\max\.gradle\caches\8.13\transforms\0a442df3b823586b7b45366d3f7198cf\transformed\core-1.13.0\AndroidManifest.xml:26:5-97
 	android:name
 		ADDED from [androidx.core:core:1.13.0] C:\Users\max\.gradle\caches\8.13\transforms\0a442df3b823586b7b45366d3f7198cf\transformed\core-1.13.0\AndroidManifest.xml:26:22-94
-uses-permission#se.lublin.mumla.beta.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission#se.lublin.mumla.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ADDED from [androidx.core:core:1.13.0] C:\Users\max\.gradle\caches\8.13\transforms\0a442df3b823586b7b45366d3f7198cf\transformed\core-1.13.0\AndroidManifest.xml:26:5-97
 	android:name
 		ADDED from [androidx.core:core:1.13.0] C:\Users\max\.gradle\caches\8.13\transforms\0a442df3b823586b7b45366d3f7198cf\transformed\core-1.13.0\AndroidManifest.xml:26:22-94

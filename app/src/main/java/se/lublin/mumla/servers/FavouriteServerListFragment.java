@@ -69,6 +69,9 @@ public class FavouriteServerListFragment extends Fragment implements OnItemClick
     /** IW2DPO: default name of the servers backup file (export / import). */
     private static final String SERVERS_BACKUP_FILE = "mumla-servers.json";
     private static final String TAG = "FavouriteServerList";
+    /** IW2DPO 29-11-2026-3: MIME types accepted by "Import servers" (JSON only). */
+    private static final String[] JSON_MIME_TYPES = {
+            "application/json", "text/json", "application/x-json", "text/x-json"};
 
     /** IW2DPO: "Export servers": the user chooses where to save the backup file. */
     private final ActivityResultLauncher<String> mExportLauncher = registerForActivityResult(
@@ -136,8 +139,10 @@ public class FavouriteServerListFragment extends Fragment implements OnItemClick
             mExportLauncher.launch(SERVERS_BACKUP_FILE);
             return true;
         } else if (itemId == R.id.menu_import_servers) { // IW2DPO
-            mImportLauncher.launch(new String[]{"application/json", "text/plain",
-                    "application/octet-stream"});
+            // IW2DPO 29-11-2026-3: show only JSON files (no .apk or other files).
+            // The Android file picker filters by MIME type, not by extension: these are
+            // all the types a .json file can get on the different devices.
+            mImportLauncher.launch(JSON_MIME_TYPES);
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -226,9 +231,16 @@ public class FavouriteServerListFragment extends Fragment implements OnItemClick
     /**
      * IW2DPO: loads the servers from a file written by "Export servers". Servers already
      * present (same address, port and username) are not added twice.
+     * 29-11-2026-2: tolerant parser (UTF-8 BOM, root array or {"servers":[...]},
+     * alternative keys host/name/user) and the error is shown in a dialog with the cause.
      */
     private void importServers(Uri uri) {
         try {
+            // IW2DPO 29-11-2026-3: accept only files with extension .json
+            String fileName = getDisplayName(uri);
+            if (fileName != null && !fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".json")) {
+                throw new java.io.IOException("\"" + fileName + "\" is not a .json file");
+            }
             String text;
             try (InputStream in = requireContext().getContentResolver().openInputStream(uri)) {
                 if (in == null) throw new java.io.IOException("Cannot open " + uri);
@@ -238,15 +250,19 @@ public class FavouriteServerListFragment extends Fragment implements OnItemClick
                 while ((n = in.read(b)) > 0) buf.write(b, 0, n);
                 text = new String(buf.toByteArray(), StandardCharsets.UTF_8);
             }
-            JSONArray array = new JSONObject(text).getJSONArray("servers");
+            JSONArray array = parseServersBackup(text);
             List<Server> existing = getServers();
             int added = 0, skipped = 0;
             for (int i = 0; i < array.length(); i++) {
-                JSONObject o = array.getJSONObject(i);
-                String host = o.optString("address", "").trim();
+                JSONObject o = array.optJSONObject(i);
+                if (o == null) continue;
+                String host = firstString(o, "address", "host", "server").trim();
                 if (host.isEmpty()) continue;
                 int port = o.optInt("port", 0);
-                String username = o.optString("username", "");
+                String username = firstString(o, "username", "user", "nick");
+                String label = firstString(o, "label", "name");
+                if (label.isEmpty()) label = host;
+                String password = firstString(o, "password");
                 boolean duplicate = false;
                 for (Server e : existing) {
                     if (host.equalsIgnoreCase(e.getHost()) && port == e.getPort()
@@ -259,20 +275,62 @@ public class FavouriteServerListFragment extends Fragment implements OnItemClick
                     skipped++;
                     continue;
                 }
-                Server server = new Server(-1, o.optString("label", host), host, port,
-                        username, o.optString("password", ""));
+                Server server = new Server(-1, label, host, port, username, password);
                 mDatabaseProvider.getDatabase().addServer(server);
                 existing.add(server);
                 added++;
+            }
+            if (added == 0 && skipped == 0) {
+                throw new org.json.JSONException("no server found in the file");
             }
             updateServers();
             Toast.makeText(getActivity(), getString(R.string.servers_imported_iw2dpo, added, skipped),
                     Toast.LENGTH_LONG).show();
         } catch (Exception e) {
-            Log.e(TAG, "Import servers failed", e);
-            Toast.makeText(getActivity(), getString(R.string.servers_import_failed_iw2dpo, e.getMessage()),
-                    Toast.LENGTH_LONG).show();
+            Log.e(TAG, "Import servers failed: " + uri, e);
+            String why = e.getClass().getSimpleName() + ": " + e.getMessage();
+            if (getActivity() != null) {
+                new MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.import_servers_iw2dpo)
+                        .setMessage(getString(R.string.servers_import_failed_iw2dpo, why))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            }
         }
+    }
+
+    /** IW2DPO 29-11-2026-3: file name chosen in the picker (null if unknown). */
+    private String getDisplayName(Uri uri) {
+        try (android.database.Cursor c = requireContext().getContentResolver().query(uri,
+                new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst() && !c.isNull(0)) return c.getString(0);
+        } catch (Exception e) {
+            Log.w(TAG, "Cannot read file name of " + uri, e);
+        }
+        return null;
+    }
+
+    /** IW2DPO 29-11-2026-2: accepts {"servers":[...]} (our format) or a plain [...] array. */
+    private static JSONArray parseServersBackup(String text) throws org.json.JSONException {
+        if (text == null) throw new org.json.JSONException("empty file");
+        String t = text;
+        if (!t.isEmpty() && t.charAt(0) == '\uFEFF') t = t.substring(1); // UTF-8 BOM
+        t = t.trim();
+        if (t.isEmpty()) throw new org.json.JSONException("empty file");
+        if (t.startsWith("[")) return new JSONArray(t);
+        JSONObject root = new JSONObject(t);
+        JSONArray a = root.optJSONArray("servers");
+        if (a == null) a = root.optJSONArray("favourites");
+        if (a == null) throw new org.json.JSONException("\"servers\" list not found");
+        return a;
+    }
+
+    /** IW2DPO 29-11-2026-2: first non-null value among the given keys ("" if none). */
+    private static String firstString(JSONObject o, String... keys) {
+        for (String k : keys) {
+            if (o.has(k) && !o.isNull(k)) return o.optString(k, "");
+        }
+        return "";
     }
 
     @Override
