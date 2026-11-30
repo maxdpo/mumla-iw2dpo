@@ -14,6 +14,8 @@ What to do next :
 - BUG : when the radio is in stand-by the first PTT pression wake the radio
   and the second activate the TX. The first PTT pression should wake the radio
   amd activate the TX at the same time
+- TODO Script .bat for uninstall and rinstall APP
+  Include the uninstall of the old APP name
 
 
 - Da fare su HYTERA P50
