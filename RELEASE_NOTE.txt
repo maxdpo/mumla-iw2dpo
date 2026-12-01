@@ -46,6 +46,10 @@ Opne Android studio and then choose :
 - Build → Generate App Bundles or APKs → Generate APKs
 
 
+Tool 01-12-2026 (branch "master") - app version unchanged (29-11-2026-4)
+NEW FILE install.bat (project root): installs Mumlah on the POC via USB/adb.
+
+
 Version 29-11-2026-4 (branch "master")
 Side menu: "VER : 29-11-2026-4"
 ICON NAME: the name under the app icon is now "Mumlah" (was "Mumla Beta IW2DPO",
