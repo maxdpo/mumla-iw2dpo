@@ -11,11 +11,12 @@ What to do next :
   is back close to the POC it is necessary to re-enable the Bluetooth flag.
   Is seems that when the BT connection is lost the BT FLAG is automatically disabled.
   See TELEGRAM video from PAOLO
-- BUG : when the radio is in stand-by the first PTT pression wake the radio
-  and the second activate the TX. The first PTT pression should wake the radio
-  amd activate the TX at the same time
-- TODO Script .bat for uninstall and rinstall APP
+
+- DONE Script .bat for uninstall and rinstall APP
   Include the uninstall of the old APP name
+- TODO When a new app starts for the first time the database
+  should be loaded automatically.
+
 
 
 - Da fare su HYTERA P50
