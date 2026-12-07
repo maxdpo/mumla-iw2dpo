@@ -47,6 +47,13 @@ Opne Android studio and then choose :
 - Build → Generate App Bundles or APKs → Generate APKs
 
 
+Tool 07-12-2026 (branch "master") - install.bat server files copied to the POC 
+app version unchanged (07-12-2026-1)
+install.bat: at the end of the installation, if mumla-servers.json is in the same
+folder as install.bat it is copied with adb push to /sdcard/Download/ on the POC,
+so Mumlah imports the servers automatically at the first start.
+
+
 Version 07-12-2026-1 (branch "master")
 Side menu: "VER : 07-12-2026-1"
 AUTOMATIC SERVER IMPORT AT STARTUP (once per app launch, only if the server list is empty):

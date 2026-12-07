@@ -14,6 +14,10 @@ set "HERE=%~dp0"
 set "APK=%~dp0mumlah.apk"
 set "OLDPKG=se.lublin.mumla.beta"
 set "NEWPKG=se.lublin.mumla"
+REM IW2DPO 07-12-2026: coloured progress bar (PowerShell) used by :progress.
+REM Runs "adb.exe %PB_ARGS%" in background and draws 20 coloured squares
+REM (red, yellow, green) in at least 5 seconds; exit code = adb exit code.
+set "PB_PS=$adb=$env:ADBDIR+'adb.exe'; $p=Start-Process -FilePath $adb -ArgumentList $env:PB_ARGS -NoNewWindow -PassThru -RedirectStandardOutput $env:PB_LOG -RedirectStandardError ($env:PB_LOG+'.err'); $null=$p.Handle; $n=20; Write-Host -NoNewline ($env:PB_LABEL.PadRight(20)); $t=[Diagnostics.Stopwatch]::StartNew(); for($i=1; $i -le $n; $i++){ while($t.ElapsedMilliseconds -lt ($i*5000/$n)){ Start-Sleep -Milliseconds 50 }; if($i -eq $n){ $p.WaitForExit() }; if($i -le 7){$c='Red'} elseif($i -le 14){$c='Yellow'} else {$c='Green'}; Write-Host -NoNewline -BackgroundColor $c '  '; Write-Host -NoNewline ' ' }; $p.WaitForExit(); if($p.ExitCode -eq 0){ Write-Host ' OK' -ForegroundColor Green } else { Write-Host ' FAILED' -ForegroundColor Red }; exit $p.ExitCode"
 
 echo.
 echo === Mumlah installer ===
@@ -108,7 +112,8 @@ call :uninst %NEWPKG%
 REM --- 5. install mumlah.apk (full path, adb runs from its folder) -
 echo.
 echo Installing mumlah.apk ...
-adb.exe install -r "%APK%"
+set "PB_ARGS=install -r "%APK%""
+call :progress "mumlah.apk"
 if errorlevel 1 (
     echo.
     echo ERROR: installation FAILED. See the message above.
@@ -117,21 +122,33 @@ if errorlevel 1 (
 )
 
 REM --- 6. IW2DPO 07-12-2026-1: "All files access" for the automatic
-REM        import of Download\mumla-servers.json at the first start
-echo.
-echo Granting "All files access" (automatic import of mumla-servers.json) ...
-adb.exe shell appops set %NEWPKG% MANAGE_EXTERNAL_STORAGE allow
-if errorlevel 1 echo    WARNING: not granted, Mumlah will ask for it at the first start.
+REM        import of Download\mumla-servers.json at the first start.
+REM        Silent (07-12-2026): on some firmware appops does not know
+REM        MANAGE_EXTERNAL_STORAGE; then Mumlah asks for it at the first start
+adb.exe shell appops set %NEWPKG% MANAGE_EXTERNAL_STORAGE allow >nul 2>&1
 
 echo.
 echo Mumla packages installed AFTER:
 adb.exe shell pm list packages | findstr /i mumla
 
+REM --- 7. IW2DPO 07-12-2026: copy mumla-servers.json (if present in the
+REM        same folder as this file) to /sdcard/Download/ on the POC:
+REM        Mumlah imports it automatically at the first start
+echo.
+if not exist "%HERE%mumla-servers.json" goto no_servers_file
+echo Found mumla-servers.json: copying it to /sdcard/Download/ ...
+set "PB_ARGS=push "%HERE%mumla-servers.json" /sdcard/Download/mumla-servers.json"
+call :progress "mumla-servers.json"
+if errorlevel 1 echo    WARNING: copy FAILED, add the servers manually.
+goto servers_file_done
+:no_servers_file
+echo mumla-servers.json not found in "%HERE%": copy skipped
+:servers_file_done
+
 echo.
 echo === DONE: Mumlah installed (%NEWPKG%) ===
-echo NOTE: settings and servers were removed with the uninstall.
-echo       At the first start Mumlah imports the servers automatically
-echo       from /sdcard/Download/mumla-servers.json (if the file exists).
+echo NOTE: servers are re-imported automatically if the file exists
+echo       in /sdcard/Download
 echo.
 pause
 endlocal
@@ -149,6 +166,20 @@ if errorlevel 1 (
 echo %~1 found: uninstalling ...
 adb.exe uninstall %~1
 exit /b 0
+
+REM --- subroutine: IW2DPO 07-12-2026 coloured progress bar ---------
+REM %1 = label shown before the bar; PB_ARGS = adb.exe arguments.
+REM The adb messages (e.g. "Success") are shown after the bar.
+:progress
+set "PB_LABEL=%~1"
+set "PB_LOG=%TEMP%\mumlah_progress.log"
+del "%PB_LOG%" "%PB_LOG%.err" >nul 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -Command "%PB_PS%"
+set "PB_RC=%errorlevel%"
+type "%PB_LOG%" 2>nul
+type "%PB_LOG%.err" 2>nul
+del "%PB_LOG%" "%PB_LOG%.err" >nul 2>&1
+exit /b %PB_RC%
 
 REM --- subroutine: sets ADBDIR if adb.exe is in folder %1 ---------
 :try
