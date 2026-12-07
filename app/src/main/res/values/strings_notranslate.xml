@@ -68,10 +68,12 @@
         <item>120</item>
         <item>300</item>
     </string-array>
-    <string name="drawer_version_iw2dpo">VER : 07-12-2026-2</string>
+    <string name="drawer_version_iw2dpo">VER : 07-12-2026-3</string>
     <!-- IW2DPO 07-12-2026-2: fixed English texts (not translated) -->
     <string name="first_run_welcome_iw2dpo">Welcome to Mumlah</string>
     <string name="settings_iw2dpo">Settings</string>
+    <!-- IW2DPO 07-12-2026-3 -->
+    <string name="no_ptt_key_iw2dpo">no key</string>
     <!-- IW2DPO 07-12-2026-1: automatic import of /sdcard/Download/mumla-servers.json at startup -->
     <string name="servers_file_missing_title_iw2dpo">Server file does not exist</string>
     <string name="servers_file_missing_iw2dpo">%1$s not found.\n\nServers must be added manually.\nOnce done, remember to export them (three dots → Export servers) for the next time.</string>

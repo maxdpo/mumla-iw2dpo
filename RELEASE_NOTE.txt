@@ -47,6 +47,16 @@ Opne Android studio and then choose :
 - Build → Generate App Bundles or APKs → Generate APKs
 
 
+Version 07-12-2026-3 (branch "master") "VER : 07-12-2026-3" COSMETIC CHANGES on the PTT KEY setting
+- "Set PTT KEY first" popup: the "Settings" button now opens directly
+  Settings > Audio and the "Push-to-talk key" dialog (Back returns to Settings).
+- "Push-to-talk key" dialog: "Nessuna chiave" -> "no key" (fixed English text).
+Files: app/MumlaActivity.java, preference/SettingsActivity.java,
+preference/AudioSettingsFragment.java, preference/KeySelectPreferenceDialogFragment.java,
+strings_notranslate.xml (no Humla change).
+GitHub check: mumla master 907d2af, humla iw2dpo-rogerbeep aeef76f = local folders.
+
+
 Version 07-12-2026-2 (branch "master") "VER : 07-12-2026-2" COSMETIC CHANGES
  (fixed English texts, same on every phone language):
 

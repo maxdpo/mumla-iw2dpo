@@ -2779,7 +2779,7 @@
     <string name="drawer_server">All Channels</string>
     <string name="drawer_title_iw2dpo">Mumla</string>
     <string name="drawer_tokens">Access Tokens</string>
-    <string name="drawer_version_iw2dpo">VER : 07-12-2026-2</string>
+    <string name="drawer_version_iw2dpo">VER : 07-12-2026-3</string>
     <string name="echoCancellationDisabled">Disabled</string>
     <string name="echoCancellationMethod">Echo Cancellation</string>
     <string name="echoCancellationMethodSum">Reduce echo from your device\'s speaker while talking. Quality depends on the device.</string>
@@ -2994,6 +2994,7 @@
   </string>
     <string name="no_certificate">No Certificate</string>
     <string name="no_ptt_key">No Key</string>
+    <string name="no_ptt_key_iw2dpo">no key</string>
     <string name="no_servers">Press \'Add\' from the action bar to add a server first.</string>
     <string name="not_set">Not set</string>
     <string name="notification_message">%1$s: %2$s</string>

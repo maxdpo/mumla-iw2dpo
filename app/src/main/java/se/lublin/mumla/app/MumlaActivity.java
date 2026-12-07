@@ -471,7 +471,9 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
                 .setMessage(R.string.ptt_key_not_set_iw2dpo)
                 .setPositiveButton(android.R.string.ok, null)
                 .setNeutralButton(R.string.settings_iw2dpo, (DialogInterface dialog, int which) -> // IW2DPO 07-12-2026-2: was action_settings ("Impostazioni")
-                        startActivity(new Intent(MumlaActivity.this, SettingsActivity.class)))
+                        // IW2DPO 07-12-2026-3: open directly Settings > Audio > Push-to-talk key
+                        startActivity(new Intent(MumlaActivity.this, SettingsActivity.class)
+                                .putExtra(SettingsActivity.EXTRA_OPEN_PTT_KEY_IW2DPO, true)))
                 .show();
     }
 

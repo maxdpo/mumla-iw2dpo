@@ -500,6 +500,7 @@ string mute
 string name
 string no_certificate
 string no_ptt_key
+string no_ptt_key_iw2dpo
 string no_servers
 string notification_message
 string offline

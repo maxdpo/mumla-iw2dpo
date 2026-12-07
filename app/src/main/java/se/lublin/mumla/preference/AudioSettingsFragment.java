@@ -8,6 +8,11 @@ import android.media.AudioFormat;
 import android.media.AudioRecord;
 import android.media.audiofx.AcousticEchoCanceler;
 import android.os.Bundle;
+import android.view.View;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.preference.Preference;
 
 import androidx.preference.ListPreference;
 import androidx.preference.PreferenceCategory;
@@ -21,6 +26,26 @@ import se.lublin.mumla.R;
 import se.lublin.mumla.Settings;
 
 public class AudioSettingsFragment extends MumlaPreferenceFragment {
+    /** IW2DPO 07-12-2026-3: argument, true = open the "Push-to-talk key" dialog at once. */
+    public static final String ARG_OPEN_PTT_KEY_IW2DPO = "openPttKey_iw2dpo";
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        // IW2DPO 07-12-2026-3: opened from the "Set PTT KEY first" popup (only once)
+        Bundle args = getArguments();
+        if (savedInstanceState == null && args != null
+                && args.getBoolean(ARG_OPEN_PTT_KEY_IW2DPO, false)) {
+            args.putBoolean(ARG_OPEN_PTT_KEY_IW2DPO, false);
+            final Preference pttKey = findPreference(Settings.PREF_PUSH_KEY);
+            if (pttKey != null) {
+                view.post(() -> {
+                    if (isAdded() && !isStateSaved()) onDisplayPreferenceDialog(pttKey);
+                });
+            }
+        }
+    }
+
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.settings_audio, rootKey);

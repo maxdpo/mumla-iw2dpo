@@ -5151,6 +5151,7 @@ string nav_rail_collapsed_a11y_label
 string nav_rail_expanded_a11y_label
 string no_certificate
 string no_ptt_key
+string no_ptt_key_iw2dpo
 string no_servers
 string not_set
 string notification_message

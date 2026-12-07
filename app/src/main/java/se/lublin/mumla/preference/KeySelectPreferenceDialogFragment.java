@@ -97,7 +97,7 @@ public class KeySelectPreferenceDialogFragment extends PreferenceDialogFragmentC
 
     private void updateValueView() {
         if (mCurrentValue == 0) {
-            mValueView.setText(R.string.no_ptt_key);
+            mValueView.setText(R.string.no_ptt_key_iw2dpo); // IW2DPO 07-12-2026-3: was no_ptt_key ("Nessuna chiave")
         } else {
             final String stripPrefix = "KEYCODE_";
             String keyName = KeyEvent.keyCodeToString(mCurrentValue);

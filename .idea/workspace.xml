@@ -13,6 +13,9 @@
       <change beforePath="$PROJECT_DIR$/app/build/generated/source/buildConfig/beta/debug/se/lublin/mumla/BuildConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/build/generated/source/buildConfig/beta/debug/se/lublin/mumla/BuildConfig.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/build/outputs/apk/beta/debug/output-metadata.json" beforeDir="false" afterPath="$PROJECT_DIR$/app/build/outputs/apk/beta/debug/output-metadata.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/src/main/java/se/lublin/mumla/app/MumlaActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/se/lublin/mumla/app/MumlaActivity.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/se/lublin/mumla/preference/AudioSettingsFragment.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/se/lublin/mumla/preference/AudioSettingsFragment.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/se/lublin/mumla/preference/KeySelectPreferenceDialogFragment.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/se/lublin/mumla/preference/KeySelectPreferenceDialogFragment.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/src/main/java/se/lublin/mumla/preference/SettingsActivity.java" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/java/se/lublin/mumla/preference/SettingsActivity.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/src/main/res/values/strings_notranslate.xml" beforeDir="false" afterPath="$PROJECT_DIR$/app/src/main/res/values/strings_notranslate.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />

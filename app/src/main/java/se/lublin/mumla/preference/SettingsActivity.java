@@ -13,6 +13,9 @@ import se.lublin.mumla.app.StayAwakeTimer;
 
 public class SettingsActivity extends AppCompatActivity {
 
+    /** IW2DPO 07-12-2026-3: open directly Audio > "Push-to-talk key" dialog. */
+    public static final String EXTRA_OPEN_PTT_KEY_IW2DPO = "se.lublin.mumla.OPEN_PTT_KEY_IW2DPO";
+
     /** IW2DPO: stesso stay awake (sempre / 1 minuto) anche nella schermata Impostazioni. */
     private StayAwakeTimer mStayAwakeTimer;
 
@@ -65,6 +68,20 @@ public class SettingsActivity extends AppCompatActivity {
                     .beginTransaction()
                     .replace(R.id.settings_container, new RootPreferenceFragment())
                     .commit();
+            // IW2DPO 07-12-2026-3: from the "Set PTT KEY first" popup go directly to
+            // Audio and open the "Push-to-talk key" dialog (Back returns to Settings)
+            if (getIntent().getBooleanExtra(EXTRA_OPEN_PTT_KEY_IW2DPO, false)) {
+                Bundle args = new Bundle();
+                args.putCharSequence("title", getString(R.string.audio));
+                args.putBoolean(AudioSettingsFragment.ARG_OPEN_PTT_KEY_IW2DPO, true);
+                Fragment audio = new AudioSettingsFragment();
+                audio.setArguments(args);
+                getSupportFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.settings_container, audio)
+                        .addToBackStack(null)
+                        .commit();
+            }
         }
 
         getSupportFragmentManager().setFragmentResultListener("launchFragment", this, (requestKey, result) -> {
