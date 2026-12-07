@@ -470,7 +470,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
         new MaterialAlertDialogBuilder(this)
                 .setMessage(R.string.ptt_key_not_set_iw2dpo)
                 .setPositiveButton(android.R.string.ok, null)
-                .setNeutralButton(R.string.action_settings, (DialogInterface dialog, int which) ->
+                .setNeutralButton(R.string.settings_iw2dpo, (DialogInterface dialog, int which) -> // IW2DPO 07-12-2026-2: was action_settings ("Impostazioni")
                         startActivity(new Intent(MumlaActivity.this, SettingsActivity.class)))
                 .show();
     }
@@ -670,7 +670,7 @@ public class MumlaActivity extends AppCompatActivity implements ListView.OnItemC
             msg = getString(R.string.donation_thanks) + "\n\n" + msg;
         }
         new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.first_run_generate_certificate_title)
+                .setTitle(R.string.first_run_welcome_iw2dpo) // IW2DPO 07-12-2026-2: was first_run_generate_certificate_title ("Benvenuto in Mumla")
                 .setMessage(msg)
                 .setPositiveButton(R.string.generate, (DialogInterface dialog, int which) -> {
                     MumlaCertificateGenerateTask generateTask = new MumlaCertificateGenerateTask(MumlaActivity.this) {

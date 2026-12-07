@@ -429,6 +429,7 @@ string export_success
 string externalStorageUnavailable
 string first_run_generate_certificate
 string first_run_generate_certificate_title
+string first_run_welcome_iw2dpo
 string forceTcp
 string forceTcpSum
 string general
@@ -581,6 +582,7 @@ string servers_file_missing_iw2dpo
 string servers_file_missing_title_iw2dpo
 string servers_import_failed_iw2dpo
 string servers_imported_iw2dpo
+string settings_iw2dpo
 string share
 string shareMessage
 string shortTtsMessages

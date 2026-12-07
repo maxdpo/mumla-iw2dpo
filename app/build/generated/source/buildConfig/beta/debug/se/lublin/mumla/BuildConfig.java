@@ -8,10 +8,10 @@ public final class BuildConfig {
   public static final String APPLICATION_ID = "se.lublin.mumla";
   public static final String BUILD_TYPE = "debug";
   public static final String FLAVOR = "beta";
-  public static final int VERSION_CODE = 29944394;
-  public static final String VERSION_NAME = "8623ddb1-IW2DPO-autoconnect-beta4-debug";
+  public static final int VERSION_CODE = 29944570;
+  public static final String VERSION_NAME = "92c66ceb-IW2DPO-autoconnect-beta4-debug";
   // Field from default config.
-  public static final long TIMESTAMP = 1796663640779L;
+  public static final long TIMESTAMP = 1796674239599L;
   // Field from default config.
-  public static final String VERSIONTAG = "8623ddb1";
+  public static final String VERSIONTAG = "92c66ceb";
 }

@@ -2779,7 +2779,7 @@
     <string name="drawer_server">All Channels</string>
     <string name="drawer_title_iw2dpo">Mumla</string>
     <string name="drawer_tokens">Access Tokens</string>
-    <string name="drawer_version_iw2dpo">VER : 07-12-2026-1</string>
+    <string name="drawer_version_iw2dpo">VER : 07-12-2026-2</string>
     <string name="echoCancellationDisabled">Disabled</string>
     <string name="echoCancellationMethod">Echo Cancellation</string>
     <string name="echoCancellationMethodSum">Reduce echo from your device\'s speaker while talking. Quality depends on the device.</string>
@@ -2801,6 +2801,7 @@
     <string name="fab_transformation_sheet_behavior" translatable="false">com.google.android.material.transformation.FabTransformationSheetBehavior</string>
     <string name="first_run_generate_certificate">Generating a certificate is highly recommended, and necessary for connection to some servers.</string>
     <string name="first_run_generate_certificate_title">Welcome to Mumla</string>
+    <string name="first_run_welcome_iw2dpo">Welcome to Mumlah</string>
     <string name="forceTcp">Only TCP</string>
     <string name="forceTcpSum">Turns off UDP for communication.</string>
     <string name="general">General</string>
@@ -3038,7 +3039,7 @@
     <string name="pttSettings">Push-to-talk settings</string>
     <string name="pttSound">Push-to-talk sound</string>
     <string name="pttSoundSum">Play sound effect when pressing the push-to-talk button.</string>
-    <string name="ptt_key_not_set_iw2dpo">Set PTT KEY first</string>
+    <string name="ptt_key_not_set_iw2dpo">Set PTT KEY first\n(Settings, Audio, Push-to-Talk key)</string>
     <string name="quickConnect">Quick Connect</string>
     <string name="reconnect">Reconnect</string>
     <string name="reconnect_dialog_message">You are already connected to a server. Connect to this server instead?</string>
@@ -3091,6 +3092,7 @@
     <string name="servers_file_missing_title_iw2dpo">Server file does not exist</string>
     <string name="servers_import_failed_iw2dpo">Import failed: %1$s</string>
     <string name="servers_imported_iw2dpo">%1$d servers imported, %2$d already present</string>
+    <string name="settings_iw2dpo">Settings</string>
     <string name="share">Share</string>
     <string name="shareMessage">Join this Mumble server with Mumla. %s</string>
     <string name="shortTtsMessages">Shortened text-to-speech messages</string>

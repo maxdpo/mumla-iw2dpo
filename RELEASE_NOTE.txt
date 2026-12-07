@@ -47,6 +47,9 @@ Opne Android studio and then choose :
 - Build → Generate App Bundles or APKs → Generate APKs
 
 
+Version 07-12-2026-2 (branch "master") "VER : 07-12-2026-2" COSMETIC CHANGES
+ (fixed English texts, same on every phone language):
+
 Tool 07-12-2026 (branch "master") - install.bat server files copied to the POC 
 app version unchanged (07-12-2026-1)
 install.bat: at the end of the installation, if mumla-servers.json is in the same

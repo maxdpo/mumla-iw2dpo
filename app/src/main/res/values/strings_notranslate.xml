@@ -24,7 +24,7 @@
     <!-- IW2DPO: titolo e versione mostrati in alto nel menu laterale -->
     <string name="drawer_title_iw2dpo">Mumla</string>
     <!-- IW2DPO: popup at start when the Push-to-talk key is not set -->
-    <string name="ptt_key_not_set_iw2dpo">Set PTT KEY first</string>
+    <string name="ptt_key_not_set_iw2dpo">Set PTT KEY first\n(Settings, Audio, Push-to-Talk key)</string>
     <!-- IW2DPO: servers backup (Favourites menu) -->
     <string name="export_servers_iw2dpo">Export servers</string>
     <string name="import_servers_iw2dpo">Import servers</string>
@@ -68,7 +68,10 @@
         <item>120</item>
         <item>300</item>
     </string-array>
-    <string name="drawer_version_iw2dpo">VER : 07-12-2026-1</string>
+    <string name="drawer_version_iw2dpo">VER : 07-12-2026-2</string>
+    <!-- IW2DPO 07-12-2026-2: fixed English texts (not translated) -->
+    <string name="first_run_welcome_iw2dpo">Welcome to Mumlah</string>
+    <string name="settings_iw2dpo">Settings</string>
     <!-- IW2DPO 07-12-2026-1: automatic import of /sdcard/Download/mumla-servers.json at startup -->
     <string name="servers_file_missing_title_iw2dpo">Server file does not exist</string>
     <string name="servers_file_missing_iw2dpo">%1$s not found.\n\nServers must be added manually.\nOnce done, remember to export them (three dots → Export servers) for the next time.</string>
