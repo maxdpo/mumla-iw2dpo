@@ -2618,6 +2618,7 @@
     <string name="add">Add</string>
     <string name="addFavorite">Add Favorite</string>
     <string name="advancedAudio">Advanced</string>
+    <string name="all_files_access_iw2dpo">To import the servers automatically from Download/mumla-servers.json, Mumlah needs the \"All files access\" permission.\n\nPress OK and enable it.</string>
     <string name="allow">Allow</string>
     <string name="androidx_startup" translatable="false">androidx.startup</string>
     <string name="app_name">Mumlah</string>
@@ -2667,6 +2668,7 @@
     <string name="call_notification_incoming_text">Incoming call</string>
     <string name="call_notification_ongoing_text">Ongoing call</string>
     <string name="call_notification_screening_text">Screening an incoming call</string>
+    <string name="cancel_iw2dpo">CANCEL</string>
     <string name="cancel_reconnect">Cancel reconnect</string>
     <string name="cancelled">Canceled</string>
     <string name="certificateGenerate">Generate certificate</string>
@@ -2777,7 +2779,7 @@
     <string name="drawer_server">All Channels</string>
     <string name="drawer_title_iw2dpo">Mumla</string>
     <string name="drawer_tokens">Access Tokens</string>
-    <string name="drawer_version_iw2dpo">VER : 29-11-2026-4</string>
+    <string name="drawer_version_iw2dpo">VER : 07-12-2026-1</string>
     <string name="echoCancellationDisabled">Disabled</string>
     <string name="echoCancellationMethod">Echo Cancellation</string>
     <string name="echoCancellationMethodSum">Reduce echo from your device\'s speaker while talking. Quality depends on the device.</string>
@@ -3082,8 +3084,11 @@
     <string name="server_password">Password</string>
     <string name="server_port">Port</string>
     <string name="server_username">Username</string>
+    <string name="servers_auto_imported_iw2dpo">%1$d servers imported automatically from %2$s</string>
     <string name="servers_export_failed_iw2dpo">Export failed: %1$s</string>
     <string name="servers_exported_iw2dpo">%1$d servers exported</string>
+    <string name="servers_file_missing_iw2dpo">%1$s not found.\n\nServers must be added manually.\nOnce done, remember to export them (three dots → Export servers) for the next time.</string>
+    <string name="servers_file_missing_title_iw2dpo">Server file does not exist</string>
     <string name="servers_import_failed_iw2dpo">Import failed: %1$s</string>
     <string name="servers_imported_iw2dpo">%1$d servers imported, %2$d already present</string>
     <string name="share">Share</string>

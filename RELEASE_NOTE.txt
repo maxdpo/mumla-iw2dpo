@@ -14,7 +14,7 @@ What to do next :
 
 - DONE Script .bat for uninstall and rinstall APP
   Include the uninstall of the old APP name
-- TODO When a new app starts for the first time the database
+- DONE (07-12-2026-1) When a new app starts for the first time the database
   should be loaded automatically.
 
 
@@ -45,6 +45,13 @@ Opne Android studio and then choose :
 - File → Sync Project with Gradle Files
 - Build → Select Build Variant, to check it was set to betaDebug
 - Build → Generate App Bundles or APKs → Generate APKs
+
+
+Version 07-12-2026-1 (branch "master")
+Side menu: "VER : 07-12-2026-1"
+AUTOMATIC SERVER IMPORT AT STARTUP (once per app launch, only if the server list is empty):
+- /sdcard/Download/mumla-servers.json exists -> servers imported automatically (toast).
+- file missing -> popup "Server file does not exist: servers must be added manually
 
 
 Tool 01-12-2026 (branch "master") - app version unchanged (29-11-2026-4)

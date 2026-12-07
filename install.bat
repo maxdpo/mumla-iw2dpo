@@ -116,14 +116,22 @@ if errorlevel 1 (
     exit /b 1
 )
 
+REM --- 6. IW2DPO 07-12-2026-1: "All files access" for the automatic
+REM        import of Download\mumla-servers.json at the first start
+echo.
+echo Granting "All files access" (automatic import of mumla-servers.json) ...
+adb.exe shell appops set %NEWPKG% MANAGE_EXTERNAL_STORAGE allow
+if errorlevel 1 echo    WARNING: not granted, Mumlah will ask for it at the first start.
+
 echo.
 echo Mumla packages installed AFTER:
 adb.exe shell pm list packages | findstr /i mumla
 
 echo.
 echo === DONE: Mumlah installed (%NEWPKG%) ===
-echo NOTE: settings and servers were removed with the uninstall:
-echo       re-import the servers with "Import servers".
+echo NOTE: settings and servers were removed with the uninstall.
+echo       At the first start Mumlah imports the servers automatically
+echo       from /sdcard/Download/mumla-servers.json (if the file exists).
 echo.
 pause
 endlocal

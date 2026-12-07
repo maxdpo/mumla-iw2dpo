@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="se.lublin.mumla"
     android:installLocation="auto"
-    android:versionCode="29932745"
-    android:versionName="ce36d497-IW2DPO-autoconnect-beta4-debug" >
+    android:versionCode="29944394"
+    android:versionName="8623ddb1-IW2DPO-autoconnect-beta4-debug" >
 
     <uses-sdk
         android:minSdkVersion="21"
@@ -25,7 +25,8 @@
         android:maxSdkVersion="29" />
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
+        android:maxSdkVersion="32" /> <!-- IW2DPO 07-12-2026-1: read /sdcard/Download/mumla-servers.json at startup (Android 11+) -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS" />

@@ -308,6 +308,7 @@ string action_settings
 string add
 string addFavorite
 string advancedAudio
+string all_files_access_iw2dpo
 string allow
 string app_name
 string app_news
@@ -336,6 +337,7 @@ string autoconnectEnabled
 string autoconnectEnabledSum
 string autoconnectReconnecting
 string bluetooth
+string cancel_iw2dpo
 string cancel_reconnect
 string cancelled
 string certificateGenerate
@@ -572,8 +574,11 @@ string server_match_progress
 string server_password
 string server_port
 string server_username
+string servers_auto_imported_iw2dpo
 string servers_export_failed_iw2dpo
 string servers_exported_iw2dpo
+string servers_file_missing_iw2dpo
+string servers_file_missing_title_iw2dpo
 string servers_import_failed_iw2dpo
 string servers_imported_iw2dpo
 string share

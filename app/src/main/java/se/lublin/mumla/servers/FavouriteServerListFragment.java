@@ -17,10 +17,15 @@
 
 package se.lublin.mumla.servers;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -36,6 +41,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -44,6 +50,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -82,6 +90,19 @@ public class FavouriteServerListFragment extends Fragment implements OnItemClick
     private final ActivityResultLauncher<String[]> mImportLauncher = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(),
             uri -> { if (uri != null) importServers(uri); });
+
+    /**
+     * IW2DPO 07-12-2026-1: automatic import at startup. Checked only once per app launch:
+     * if the server list is empty, /sdcard/Download/mumla-servers.json is imported.
+     */
+    private static boolean sAutoImportChecked = false;
+    /** IW2DPO 07-12-2026-1: true while the user is in the "All files access" settings page. */
+    private boolean mWaitingAllFilesAccess = false;
+
+    /** IW2DPO 07-12-2026-1: Android 6-10, runtime permission to read the Download folder. */
+    private final ActivityResultLauncher<String> mReadPermissionLauncher = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            granted -> autoImportServers(false));
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -123,6 +144,109 @@ public class FavouriteServerListFragment extends Fragment implements OnItemClick
     public void onResume() {
         super.onResume();
         updateServers();
+        // IW2DPO 07-12-2026-1: automatic import of the servers file at startup
+        if (mWaitingAllFilesAccess) {
+            mWaitingAllFilesAccess = false;
+            autoImportServers(false);
+        } else if (!sAutoImportChecked) {
+            sAutoImportChecked = true;
+            autoImportServers(true);
+        }
+    }
+
+    /** IW2DPO 07-12-2026-1: /sdcard/Download/mumla-servers.json */
+    private static File getAutoImportFile() {
+        return new File(Environment.getExternalStoragePublicDirectory(
+                Environment.DIRECTORY_DOWNLOADS), SERVERS_BACKUP_FILE);
+    }
+
+    /**
+     * IW2DPO 07-12-2026-1: at startup, if no server is present yet:
+     * - the file /sdcard/Download/mumla-servers.json exists: it is imported automatically;
+     * - the file does not exist: a popup says to add the servers manually and export them.
+     * @param askPermission true = ask the storage permission first if it is missing.
+     */
+    private void autoImportServers(boolean askPermission) {
+        if (!isAdded() || getActivity() == null) return;
+        if (!getServers().isEmpty()) return; // servers already imported: nothing to do
+
+        File file = getAutoImportFile();
+        boolean readable = file.isFile() && file.canRead();
+        if (!readable && askPermission && !hasStoragePermission()) {
+            requestStoragePermission();
+            return;
+        }
+        if (!file.isFile()) {
+            showServersFileMissingDialog(file);
+            return;
+        }
+        try {
+            String text;
+            try (InputStream in = new FileInputStream(file)) {
+                text = readAll(in);
+            }
+            int[] result = importServersFromText(text);
+            Toast.makeText(getActivity(), getString(R.string.servers_auto_imported_iw2dpo,
+                    result[0], file.getAbsolutePath()), Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Log.e(TAG, "Automatic import failed: " + file, e);
+            showImportError(e.getClass().getSimpleName() + ": " + e.getMessage());
+        }
+    }
+
+    /** IW2DPO 07-12-2026-1: popup "server file does not exist" with CANCEL button. */
+    private void showServersFileMissingDialog(File file) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.servers_file_missing_title_iw2dpo)
+                .setMessage(getString(R.string.servers_file_missing_iw2dpo, file.getAbsolutePath()))
+                .setNegativeButton(R.string.cancel_iw2dpo, null)
+                .show();
+    }
+
+    /** IW2DPO 07-12-2026-1: true if the app can read files in the Download folder. */
+    private boolean hasStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return Environment.isExternalStorageManager();
+        }
+        return ContextCompat.checkSelfPermission(requireContext(),
+                Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /**
+     * IW2DPO 07-12-2026-1: Android 11+ (Hytera P50 = Android 12) can read a file in Download
+     * written by a previous installation only with "All files access".
+     * install.bat grants it automatically via adb; otherwise the user is asked here.
+     */
+    private void requestStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.import_servers_iw2dpo)
+                    .setMessage(R.string.all_files_access_iw2dpo)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> openAllFilesAccessSettings())
+                    .setNegativeButton(R.string.cancel_iw2dpo, null)
+                    .show();
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            mReadPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE);
+        } else {
+            autoImportServers(false);
+        }
+    }
+
+    /** IW2DPO 07-12-2026-1: opens the "All files access" page of Mumlah. */
+    private void openAllFilesAccessSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return;
+        mWaitingAllFilesAccess = true;
+        try {
+            startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:" + requireContext().getPackageName())));
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+            } catch (Exception e2) {
+                mWaitingAllFilesAccess = false;
+                Log.e(TAG, "Cannot open All files access settings", e2);
+            }
+        }
     }
 
     @Override
@@ -244,59 +368,78 @@ public class FavouriteServerListFragment extends Fragment implements OnItemClick
             String text;
             try (InputStream in = requireContext().getContentResolver().openInputStream(uri)) {
                 if (in == null) throw new java.io.IOException("Cannot open " + uri);
-                ByteArrayOutputStream buf = new ByteArrayOutputStream();
-                byte[] b = new byte[4096];
-                int n;
-                while ((n = in.read(b)) > 0) buf.write(b, 0, n);
-                text = new String(buf.toByteArray(), StandardCharsets.UTF_8);
+                text = readAll(in);
             }
-            JSONArray array = parseServersBackup(text);
-            List<Server> existing = getServers();
-            int added = 0, skipped = 0;
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject o = array.optJSONObject(i);
-                if (o == null) continue;
-                String host = firstString(o, "address", "host", "server").trim();
-                if (host.isEmpty()) continue;
-                int port = o.optInt("port", 0);
-                String username = firstString(o, "username", "user", "nick");
-                String label = firstString(o, "label", "name");
-                if (label.isEmpty()) label = host;
-                String password = firstString(o, "password");
-                boolean duplicate = false;
-                for (Server e : existing) {
-                    if (host.equalsIgnoreCase(e.getHost()) && port == e.getPort()
-                            && username.equals(e.getUsername())) {
-                        duplicate = true;
-                        break;
-                    }
-                }
-                if (duplicate) {
-                    skipped++;
-                    continue;
-                }
-                Server server = new Server(-1, label, host, port, username, password);
-                mDatabaseProvider.getDatabase().addServer(server);
-                existing.add(server);
-                added++;
-            }
-            if (added == 0 && skipped == 0) {
-                throw new org.json.JSONException("no server found in the file");
-            }
-            updateServers();
+            int[] result = importServersFromText(text);
+            int added = result[0], skipped = result[1];
             Toast.makeText(getActivity(), getString(R.string.servers_imported_iw2dpo, added, skipped),
                     Toast.LENGTH_LONG).show();
         } catch (Exception e) {
             Log.e(TAG, "Import servers failed: " + uri, e);
-            String why = e.getClass().getSimpleName() + ": " + e.getMessage();
-            if (getActivity() != null) {
-                new MaterialAlertDialogBuilder(requireContext())
-                        .setTitle(R.string.import_servers_iw2dpo)
-                        .setMessage(getString(R.string.servers_import_failed_iw2dpo, why))
-                        .setPositiveButton(android.R.string.ok, null)
-                        .show();
-            }
+            showImportError(e.getClass().getSimpleName() + ": " + e.getMessage());
         }
+    }
+
+    /** IW2DPO 07-12-2026-1: import error shown in a dialog with the cause. */
+    private void showImportError(String why) {
+        if (getActivity() == null) return;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.import_servers_iw2dpo)
+                .setMessage(getString(R.string.servers_import_failed_iw2dpo, why))
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    /** IW2DPO 07-12-2026-1: reads the whole stream as UTF-8 text. */
+    private static String readAll(InputStream in) throws java.io.IOException {
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        byte[] b = new byte[4096];
+        int n;
+        while ((n = in.read(b)) > 0) buf.write(b, 0, n);
+        return new String(buf.toByteArray(), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * IW2DPO 07-12-2026-1: adds the servers of a backup file (manual or automatic import).
+     * Servers already present (same address, port and username) are not added twice.
+     * @return {added, skipped}
+     */
+    private int[] importServersFromText(String text) throws org.json.JSONException {
+        JSONArray array = parseServersBackup(text);
+        List<Server> existing = getServers();
+        int added = 0, skipped = 0;
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject o = array.optJSONObject(i);
+            if (o == null) continue;
+            String host = firstString(o, "address", "host", "server").trim();
+            if (host.isEmpty()) continue;
+            int port = o.optInt("port", 0);
+            String username = firstString(o, "username", "user", "nick");
+            String label = firstString(o, "label", "name");
+            if (label.isEmpty()) label = host;
+            String password = firstString(o, "password");
+            boolean duplicate = false;
+            for (Server e : existing) {
+                if (host.equalsIgnoreCase(e.getHost()) && port == e.getPort()
+                        && username.equals(e.getUsername())) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (duplicate) {
+                skipped++;
+                continue;
+            }
+            Server server = new Server(-1, label, host, port, username, password);
+            mDatabaseProvider.getDatabase().addServer(server);
+            existing.add(server);
+            added++;
+        }
+        if (added == 0 && skipped == 0) {
+            throw new org.json.JSONException("no server found in the file");
+        }
+        updateServers();
+        return new int[]{added, skipped};
     }
 
     /** IW2DPO 29-11-2026-3: file name chosen in the picker (null if unknown). */

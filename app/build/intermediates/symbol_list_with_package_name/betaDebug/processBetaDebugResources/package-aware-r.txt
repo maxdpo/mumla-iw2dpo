@@ -4795,6 +4795,7 @@ string action_settings
 string add
 string addFavorite
 string advancedAudio
+string all_files_access_iw2dpo
 string allow
 string androidx_startup
 string app_name
@@ -4838,6 +4839,7 @@ string call_notification_hang_up_action
 string call_notification_incoming_text
 string call_notification_ongoing_text
 string call_notification_screening_text
+string cancel_iw2dpo
 string cancel_reconnect
 string cancelled
 string certificateGenerate
@@ -5235,8 +5237,11 @@ string server_match_progress
 string server_password
 string server_port
 string server_username
+string servers_auto_imported_iw2dpo
 string servers_export_failed_iw2dpo
 string servers_exported_iw2dpo
+string servers_file_missing_iw2dpo
+string servers_file_missing_title_iw2dpo
 string servers_import_failed_iw2dpo
 string servers_imported_iw2dpo
 string share
