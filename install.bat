@@ -145,6 +145,19 @@ goto servers_file_done
 echo mumla-servers.json not found in "%HERE%": copy skipped
 :servers_file_done
 
+REM --- 8. IW2DPO 08-12-2026: mumla-servers.json NOT in this folder but
+REM         present on the POC (/sdcard/Download): download it from the
+REM         POC and save it here, alongside install.bat (coloured bar)
+if exist "%HERE%mumla-servers.json" goto servers_local_ok
+adb.exe shell "test -f /sdcard/Download/mumla-servers.json && echo FOUND" 2>nul | findstr /c:"FOUND" >nul
+if errorlevel 1 goto servers_local_ok
+echo.
+echo mumla-servers.json found on the POC: downloading it to this folder ...
+set "PB_ARGS=pull /sdcard/Download/mumla-servers.json "%HERE%mumla-servers.json""
+call :progress "mumla-servers.json"
+if errorlevel 1 echo    WARNING: download FAILED.
+:servers_local_ok
+
 echo.
 echo === DONE: Mumlah installed (%NEWPKG%) ===
 echo NOTE: servers are re-imported automatically if the file exists

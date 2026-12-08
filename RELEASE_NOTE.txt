@@ -47,6 +47,13 @@ Opne Android studio and then choose :
 - Build → Generate App Bundles or APKs → Generate APKs
 
 
+Tool 08-12-2026 (branch "master") - app version unchanged (07-12-2026-3)
+install.bat: if mumla-servers.json is NOT in the same folder as install.bat but
+exists on the USB connected POC (/sdcard/Download), it is downloaded with adb pull
+and saved alongside install.bat (coloured progress bar, at least 5 seconds), at the
+end of the script (just before the final DONE message). Files: install.bat only (no app / Humla change).
+
+
 Version 07-12-2026-3 (branch "master") "VER : 07-12-2026-3" COSMETIC CHANGES on the PTT KEY setting
 - "Set PTT KEY first" popup: the "Settings" button now opens directly
   Settings > Audio and the "Push-to-talk key" dialog (Back returns to Settings).
