@@ -19,6 +19,18 @@ REM Runs "adb.exe %PB_ARGS%" in background and draws 20 coloured squares
 REM (red, yellow, green) in at least 5 seconds; exit code = adb exit code.
 set "PB_PS=$adb=$env:ADBDIR+'adb.exe'; $p=Start-Process -FilePath $adb -ArgumentList $env:PB_ARGS -NoNewWindow -PassThru -RedirectStandardOutput $env:PB_LOG -RedirectStandardError ($env:PB_LOG+'.err'); $null=$p.Handle; $n=20; Write-Host -NoNewline ($env:PB_LABEL.PadRight(20)); $t=[Diagnostics.Stopwatch]::StartNew(); for($i=1; $i -le $n; $i++){ while($t.ElapsedMilliseconds -lt ($i*5000/$n)){ Start-Sleep -Milliseconds 50 }; if($i -eq $n){ $p.WaitForExit() }; if($i -le 7){$c='Red'} elseif($i -le 14){$c='Yellow'} else {$c='Green'}; Write-Host -NoNewline -BackgroundColor $c '  '; Write-Host -NoNewline ' ' }; $p.WaitForExit(); if($p.ExitCode -eq 0){ Write-Host ' OK' -ForegroundColor Green } else { Write-Host ' FAILED' -ForegroundColor Red }; exit $p.ExitCode"
 
+REM IW2DPO 08-12-2026: ask to connect the POC first. The double line is
+REM drawn by PowerShell (char U+2550) so this file stays plain ASCII and
+REM the line is shown correctly whatever the console code page.
+echo.
+powershell -NoProfile -Command "$l=[string][char]0x2550*58; Write-Host $l -ForegroundColor Yellow; Write-Host ' CONNECT THE USB TO THE POC AND PRESS ENTER TO CONTINUE' -ForegroundColor Yellow; Write-Host $l -ForegroundColor Yellow" 2>nul
+if errorlevel 1 (
+    echo ==========================================================
+    echo  CONNECT THE USB TO THE POC AND PRESS ENTER TO CONTINUE
+    echo ==========================================================
+)
+set /p "PB_ENTER="
+
 echo.
 echo === Mumlah installer ===
 echo.
@@ -61,7 +73,7 @@ if not defined ADBDIR call :try "%USERPROFILE%\Downloads\platform-tools\"
 if not defined ADBDIR call :try "%USERPROFILE%\Desktop\platform-tools\"
 REM 2e. last resort: search the whole disks (can take some minutes)
 if defined ADBDIR goto adb_found
-echo adb.exe not found in the usual folders: searching the disks, please wait...
+echo searching for adb.exe..... it takes some minutes, wait.......
 for %%D in (C D E F) do if not defined ADBDIR if exist %%D:\ for /f "delims=" %%A in ('where /r %%D:\ adb.exe 2^>nul') do if not defined ADBDIR set "ADBDIR=%%~dpA"
 if defined ADBDIR goto adb_found
 echo.

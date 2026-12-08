@@ -47,6 +47,12 @@ Opne Android studio and then choose :
 - Build → Generate App Bundles or APKs → Generate APKs
 
 
+Tool 08-12-2026 (2) (branch "master") - app version unchanged (07-12-2026-3)
+install.bat: at the start a yellow double-line banner "CONNECT THE USB TO THE POC
+AND PRESS ENTER TO CONTINUE" waits for ENTER; adb search message changed to
+"searching for adb.exe..... it take some minutes, wait.......".
+
+
 Tool 08-12-2026 (branch "master") - app version unchanged (07-12-2026-3)
 install.bat: if mumla-servers.json is NOT in the same folder as install.bat but
 exists on the USB connected POC (/sdcard/Download), it is downloaded with adb pull
