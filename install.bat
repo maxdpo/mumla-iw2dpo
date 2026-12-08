@@ -51,6 +51,17 @@ echo Found APK : %APK%
 
 REM --- 2. look for adb.exe ---------------------------------------
 set "ADBDIR="
+REM 2.0 IW2DPO 08-12-2026: the path of adb.exe found the first time is stored
+REM     in adb_path.txt (same folder as install.bat): read it, no search needed
+set "ADBDB=%HERE%adb_path.txt"
+set "ADBCACHE="
+set "ADBFROMCACHE="
+if exist "%ADBDB%" set /p "ADBCACHE=" < "%ADBDB%"
+if defined ADBCACHE call :try "%ADBCACHE%"
+if defined ADBDIR set "ADBFROMCACHE=1"
+if defined ADBDIR echo adb.exe path read from adb_path.txt
+if defined ADBDIR goto adb_found
+:adb_search
 REM 2a. same folder as install.bat
 call :try "%HERE%"
 REM 2b. PATH
@@ -92,11 +103,25 @@ echo Found adb : %ADBDIR%adb.exe
 REM run adb from its own folder (needed on some PCs)
 cd /d "%ADBDIR%"
 adb.exe version >nul 2>&1
-if errorlevel 1 (
-    echo ERROR: adb.exe found but it does not start. Try to run this file as administrator.
-    pause
-    exit /b 1
-)
+if not errorlevel 1 goto adb_ok
+REM IW2DPO 08-12-2026: stored path no longer valid: delete it and search again
+if not defined ADBFROMCACHE goto adb_broken
+echo adb.exe stored in adb_path.txt does not start: searching again ...
+cd /d "%HERE%"
+del "%ADBDB%" >nul 2>&1
+set "ADBDIR="
+set "ADBFROMCACHE="
+goto adb_search
+:adb_broken
+echo ERROR: adb.exe found but it does not start. Try to run this file as administrator.
+pause
+exit /b 1
+:adb_ok
+REM IW2DPO 08-12-2026: store the path for the next time
+if defined ADBFROMCACHE goto adb_saved
+>"%ADBDB%" echo(%ADBDIR%
+if errorlevel 1 (echo    WARNING: cannot write adb_path.txt) else (echo adb.exe path stored in adb_path.txt)
+:adb_saved
 
 REM --- 3. check the POC is connected ------------------------------
 echo.
