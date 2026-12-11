@@ -5,21 +5,20 @@ What to do next :
 - DONE create a POP UP WINDOWS if PTT KEY is not setted
 - DONE add server stored in a file for avoid add server every APP Update (three dots export/import)
 - DONE add TX TIMEOUT menu
-- TODO add switch for change servers on HYTERA P50
 - DONE (25-11-2026-1) : BUG on Bluettoth connection. On POC HIRO if the POC loose the connection with
   the UNIWA external bluettoth microphone (bcause of the distance) the the microphone
   is back close to the POC it is necessary to re-enable the Bluetooth flag.
   Is seems that when the BT connection is lost the BT FLAG is automatically disabled.
   See TELEGRAM video from PAOLO
-
 - DONE Script .bat for uninstall and rinstall APP
   Include the uninstall of the old APP name
 - DONE (07-12-2026-1) When a new app starts for the first time the database
   should be loaded automatically.
 
 
+- TODO add switch for change servers on HYTERA P50
 
-- Da fare su HYTERA P50
+- TODO ONLY FOR HYTERA P50
 Accade che se si fanno convivere più app per
 comunicazione come ad esempio P50_Hytalk_V3.2.00.070
 e MUMLA quando si preme il PTT laterale si apre sempre
@@ -33,6 +32,9 @@ escludento la trasmissione delle altre app.
 Considera che in TX ci deve andare sempre e solo
 una app alla volta quella visibile a schermo
 
+
+- BUG : when someone talk for a long time the
+  display light goes off instead of stay awake
 
 
 Version is stored here :
