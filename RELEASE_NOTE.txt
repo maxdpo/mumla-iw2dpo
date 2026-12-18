@@ -19,19 +19,27 @@ What to do next :
 - TODO add switch for change servers on HYTERA P50
 
 - TODO ONLY FOR HYTERA P50
-Accade che se si fanno convivere più app per
+Accade che se si fanno convivere più app 
+(sono almeno 5) per
 comunicazione come ad esempio P50_Hytalk_V3.2.00.070
 e MUMLA quando si preme il PTT laterale si apre sempre
 l'APP Hytalk che manda in trasmissione il POC
 qualunque sia la schermata visualizzata.
 Creami una APP dedicata alla gestione del PTT
-the lavori a monte di tutte le altre e che
+che lavori a monte di tutte le altre e che
 conceda il PTT solo alla APP visualizzata
 a monitor nel momento in cui viene premuto
 escludento la trasmissione delle altre app.
 Considera che in TX ci deve andare sempre e solo
 una app alla volta quella visibile a schermo
-
+Attenzione : è da notare che l'app nativa
+P50_Hytalk_V3.2.00.070 prende il controllo
+del tasto PTT e qualsiasi APP tu stia visualizzando
+se viene premuto il PTT si apre Hytalk
+in trasmissione con priorità su tutto.
+Questo prompt deve risolvere il problema
+sul HYTERA P50pro senza impedire il funzionamento
+su altri POC come è stato fino ad ora.
 
 - BUG : when someone talk for a long time the
   display light goes off instead of stay awake
