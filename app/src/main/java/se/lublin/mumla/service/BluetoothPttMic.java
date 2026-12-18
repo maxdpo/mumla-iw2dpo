@@ -107,7 +107,7 @@ public class BluetoothPttMic {
 
     private MediaSession mMediaSession;
     private volatile boolean mRunning;
-    private Thread mSppThread;
+    private volatile Thread mSppThread;
     private volatile BluetoothSocket mSocket;
     /** True while the PTT is held according to the SPP channel. */
     private boolean mSppPttDown;
@@ -262,8 +262,13 @@ public class BluetoothPttMic {
         return bm != null ? bm.getAdapter() : null;
     }
 
+    /** IW2DPO 18-12-2026-1: false also for an old SPP thread after a quick stop()/start(). */
+    private boolean sppAlive() {
+        return mRunning && Thread.currentThread() == mSppThread;
+    }
+
     private void sppLoop() {
-        while (mRunning) {
+        while (sppAlive()) {
             try {
                 connectAndRead();
             } catch (Exception e) {
@@ -271,7 +276,7 @@ public class BluetoothPttMic {
             }
             closeSocket();
             releasePttIfHeld();
-            if (!mRunning) {
+            if (!sppAlive()) {
                 break;
             }
             try {
@@ -320,7 +325,7 @@ public class BluetoothPttMic {
             return;
         }
         for (BluetoothDevice device : bonded) {
-            if (!mRunning) {
+            if (!sppAlive()) {
                 return;
             }
             if (!isCandidate(device)) {
@@ -369,7 +374,7 @@ public class BluetoothPttMic {
     private void readLoop(InputStream in) throws IOException {
         StringBuilder line = new StringBuilder();
         byte[] buf = new byte[256];
-        while (mRunning) {
+        while (sppAlive()) {
             int n = in.read(buf);
             if (n < 0) {
                 break;

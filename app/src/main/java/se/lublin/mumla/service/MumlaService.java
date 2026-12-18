@@ -49,6 +49,7 @@ import java.util.List;
 
 import se.lublin.humla.Constants;
 import se.lublin.humla.HumlaService;
+import se.lublin.humla.audio.AudioRoute;
 import se.lublin.humla.audio.MicGate;
 import se.lublin.humla.exception.AudioException;
 import se.lublin.humla.model.IMessage;
@@ -215,6 +216,8 @@ public class MumlaService extends HumlaService implements
     private final BluetoothPttMic.Listener mBtPttMicListener = new BluetoothPttMic.Listener() {
         @Override
         public void onBtPttDown() {
+            // IW2DPO 18-12-2026-1: Bluetooth option disabled -> BT microphone PTT ignored.
+            if (!isBluetoothOptionEnabled()) return;
             onTalkKeyDown();
         }
 
@@ -225,6 +228,7 @@ public class MumlaService extends HumlaService implements
 
         @Override
         public void onBtVolume(boolean raise) {
+            if (!isBluetoothOptionEnabled()) return; // IW2DPO 18-12-2026-1
             // Any key closes the TX TIMEOUT popup (same as the radio keys in MumlaActivity)
             if (mTxTimeoutActive) {
                 clearTxTimeout();
@@ -563,7 +567,12 @@ public class MumlaService extends HumlaService implements
 
         // IW2DPO 19-11-2026-2: PTT / V+ / V- keys of the Bluetooth speaker-microphone
         mBtPttMic = new BluetoothPttMic(this, mBtPttMicListener);
-        mBtPttMic.start();
+        // IW2DPO 18-12-2026-1: the BT microphone (PTT/keys + audio) is used only when the
+        // Bluetooth option is enabled. Disabled -> POC speaker, POC mic, BT PTT ignored.
+        AudioRoute.setBuiltInOnly(!mSettings.isBluetoothScoEnabled());
+        if (mSettings.isBluetoothScoEnabled()) {
+            mBtPttMic.start();
+        }
 
         // IW2DPO 25-11-2026-1: keep the Bluetooth option enabled (auto restore of SCO)
         AudioManager btAm = (AudioManager) getSystemService(AUDIO_SERVICE);
@@ -769,6 +778,54 @@ public class MumlaService extends HumlaService implements
         scheduleBluetoothScoRestore();
     }
 
+    /** IW2DPO 18-12-2026-1: true if the user enabled the Bluetooth option (saved). */
+    private boolean isBluetoothOptionEnabled() {
+        return mSettings != null && mSettings.isBluetoothScoEnabled();
+    }
+
+    /**
+     * IW2DPO 18-12-2026-1: BUG FIX "Bluetooth option disabled but the BT microphone is
+     * still half used" (RX OK, PTT OK, TX KO).
+     * With the option disabled, a BT speaker-microphone still connected to the POC got the
+     * RX audio (A2DP) and its PTT keyed the transmitter (SPP), but the TX audio was taken
+     * from the POC built-in mic. Now, with the option disabled, the BT microphone is ignored
+     * completely: RX on the POC speaker, TX from the POC mic, BT PTT / V+ / V- ignored.
+     * With the option enabled everything works on the BT microphone, as before.
+     */
+    private void applyBluetoothOption() {
+        final boolean enabled = isBluetoothOptionEnabled();
+        AudioRoute.setBuiltInOnly(!enabled);
+        if (mBtPttMic != null) {
+            if (enabled) {
+                mBtPttMic.start();
+            } else {
+                mBtPttMic.stop(); // also releases the PTT if it was held
+            }
+        }
+        if (!enabled) {
+            mBtScoHandler.removeCallbacks(mBtScoRestoreRunnable);
+            final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Android 12+: do not leave the BT headset as communication device.
+                AudioDeviceInfo dev = am.getCommunicationDevice();
+                if (dev != null && dev.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) {
+                    am.clearCommunicationDevice();
+                }
+            }
+        } else {
+            scheduleBluetoothScoRestore();
+        }
+        Log.i(TAG, "Bluetooth option " + (enabled ? "ENABLED" : "DISABLED (POC speaker/mic only)"));
+    }
+
+    /** IW2DPO 18-12-2026-1: route of the local tones (voice-call/media + forced POC speaker). */
+    private void applyTonePlayerRoute() {
+        if (mLocalTonePlayer == null) return;
+        final boolean voiceCall = useVoiceCallToneRoute();
+        mLocalTonePlayer.setHandsetMode(voiceCall);
+        mLocalTonePlayer.setPreferredDevice(AudioRoute.builtInOutput(this, voiceCall));
+    }
+
     /** IW2DPO 25-11-2026-1: restore SCO shortly (lets the BT stack settle). */
     private void scheduleBluetoothScoRestore() {
         mBtScoHandler.removeCallbacks(mBtScoRestoreRunnable);
@@ -851,6 +908,12 @@ public class MumlaService extends HumlaService implements
                 int inputMethod = mSettings.getHumlaInputMethod();
                 changedExtras.putInt(HumlaService.EXTRAS_TRANSMIT_MODE, inputMethod);
                 mChannelOverlay.setPushToTalkShown(inputMethod == Constants.TRANSMIT_PUSH_TO_TALK);
+                break;
+            case Settings.PREF_BLUETOOTH_SCO:
+                // IW2DPO 18-12-2026-1: Bluetooth option changed (channel menu checkbox).
+                applyBluetoothOption();
+                changedExtras.putBoolean(HumlaService.EXTRAS_BLUETOOTH_ALLOWED,
+                        mSettings.isBluetoothScoEnabled()); // reloads Humla audio (route)
                 break;
             case Settings.PREF_HANDSET_MODE:
                 setProximitySensorOn(isConnectionEstablished() && mSettings.isHandsetMode());
@@ -1120,7 +1183,7 @@ public class MumlaService extends HumlaService implements
         if (mLocalTonePlayer == null || mSettings == null || !mSettings.isLocalTonesEnabled()) {
             return;
         }
-        mLocalTonePlayer.setHandsetMode(useVoiceCallToneRoute()); // IW2DPO 19-11-2026-3
+        applyTonePlayerRoute(); // IW2DPO 19-11-2026-3
         final int volume = mSettings.getLocalTonesVolume();
         // When the tone has finished, continue on the main thread (reopens the mic gate).
         final Runnable onDone = () -> mPttDebounceHandler.post(mLocalToneDoneRunnable);
@@ -1212,7 +1275,7 @@ public class MumlaService extends HumlaService implements
         } catch (Exception ignored) {
             // not connected / not synchronized yet
         }
-        mLocalTonePlayer.setHandsetMode(useVoiceCallToneRoute());
+        applyTonePlayerRoute();
         mLocalTonePlayer.playIncoming(mSettings.getLocalTonesVolume(), null);
     }
 
@@ -1259,7 +1322,7 @@ public class MumlaService extends HumlaService implements
         mTxTimeoutActive = true;
         setTalkingState(false);
         if (mLocalTonePlayer != null) {
-            mLocalTonePlayer.setHandsetMode(useVoiceCallToneRoute()); // IW2DPO 19-11-2026-3
+            applyTonePlayerRoute(); // IW2DPO 19-11-2026-3
             // played even if "Local tones" is off: it is an alarm
             mLocalTonePlayer.playTxTimeout(mSettings.getLocalTonesVolume(), null);
         }

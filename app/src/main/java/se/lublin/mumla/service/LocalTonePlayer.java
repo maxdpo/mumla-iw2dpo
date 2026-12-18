@@ -18,6 +18,7 @@
 package se.lublin.mumla.service;
 
 import android.media.AudioAttributes;
+import android.media.AudioDeviceInfo;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTimestamp;
@@ -93,6 +94,14 @@ public class LocalTonePlayer {
     private final Object mLock = new Object();
     private AudioTrack mTrack;
     private int mUsage = AudioAttributes.USAGE_MEDIA;
+
+    /** IW2DPO 18-12-2026-1: output forced for the tones (POC speaker when BT option is off). */
+    private volatile AudioDeviceInfo mPreferredDevice;
+
+    /** @param device output to force, null = default Android routing. */
+    public void setPreferredDevice(AudioDeviceInfo device) {
+        mPreferredDevice = device;
+    }
 
     /** @param handsetMode true to play on the voice-call stream (earpiece), like RX audio. */
     public void setHandsetMode(boolean handsetMode) {
@@ -189,6 +198,10 @@ public class LocalTonePlayer {
                     pcm.length * 2,
                     AudioTrack.MODE_STATIC,
                     AudioManager.AUDIO_SESSION_ID_GENERATE);
+            final AudioDeviceInfo preferred = mPreferredDevice; // IW2DPO 18-12-2026-1
+            if (preferred != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                track.setPreferredDevice(preferred);
+            }
             track.write(pcm, 0, pcm.length);
             synchronized (mLock) {
                 mTrack = track;

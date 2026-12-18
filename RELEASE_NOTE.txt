@@ -57,6 +57,26 @@ Opne Android studio and then choose :
 - Build → Generate App Bundles or APKs → Generate APKs
 
 
+Version 18-12-2026-1 (branch "master") "VER : 18-12-2026-1" BLUETOOTH OPTION DISABLED BUG FIXED
+With the Bluetooth checkbox (channel menu) DISABLED, a BT speaker-microphone still
+connected to the POC (UNIWA BM001...) was half used: RX audio OK on the BT speaker
+(Android sent it over A2DP), PTT OK (SPP reader always active), but TX audio KO
+(recorded from the POC built-in mic, not from the BT microphone).
+Now with the option DISABLED the BT microphone is ignored completely:
+ - RX audio and local tones forced on the POC loudspeaker (earpiece in handset mode)
+ - TX audio forced from the POC built-in microphone
+ - BT microphone PTT / V+ / V- ignored (SPP reader and media session stopped)
+With the option ENABLED everything works on the BT microphone, as before.
+Changing the checkbox applies immediately (Humla audio reloaded).
+Debug: adb logcat -s se.lublin.humla.audio.AudioOutput se.lublin.humla.audio.AudioInput
+       ("preferred output/input device ... ok=true") and MumlaService
+       ("Bluetooth option ENABLED / DISABLED").
+Files Humla: audio/AudioRoute.java (new), audio/AudioInput.java, audio/AudioOutput.java,
+ protocol/AudioHandler.java, HumlaService.java (EXTRAS_BLUETOOTH_ALLOWED).
+Files Mumla: service/MumlaService.java, service/BluetoothPttMic.java,
+ service/LocalTonePlayer.java, strings_notranslate.xml (VER : 18-12-2026-1).
+
+
 Tool 08-12-2026 (3) (branch "master") - app version unchanged (07-12-2026-3)
 install.bat: the folder of adb.exe found the first time is stored in adb_path.txt
 (same folder as install.bat). Next launches read it and skip the long search; if the

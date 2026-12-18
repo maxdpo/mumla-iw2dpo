@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="se.lublin.mumla"
     android:installLocation="auto"
-    android:versionCode="29944584"
-    android:versionName="907d2afc-IW2DPO-autoconnect-beta4-debug" >
+    android:versionCode="29960300"
+    android:versionName="8c3167d3-IW2DPO-autoconnect-beta4-debug" >
 
     <uses-sdk
         android:minSdkVersion="21"
