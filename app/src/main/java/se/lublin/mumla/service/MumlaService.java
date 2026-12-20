@@ -194,8 +194,29 @@ public class MumlaService extends HumlaService implements
                 if (d.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) {
                     Log.i(TAG, "BT SCO device back: restoring Bluetooth audio");
                     scheduleBluetoothScoRestore();
+                    // IW2DPO 20-12-2026-1: Hytera P50, rebuild the audio so TX takes the BT mic.
+                    if (AudioRoute.isForceBtScoMic()) {
+                        mBtScoHandler.removeCallbacks(mP50AudioReloadRunnable);
+                        mBtScoHandler.postDelayed(mP50AudioReloadRunnable, P50_AUDIO_RELOAD_DELAY_MS);
+                    }
                     return;
                 }
+            }
+        }
+    };
+    /** IW2DPO 20-12-2026-1: Hytera P50, reload Humla audio (TX from the BT SCO mic). */
+    private static final long P50_AUDIO_RELOAD_DELAY_MS = 2500;
+    private final Runnable mP50AudioReloadRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!AudioRoute.isForceBtScoMic() || !isSynchronized()) return;
+            Bundle b = new Bundle();
+            b.putBoolean(HumlaService.EXTRAS_BLUETOOTH_ALLOWED, true);
+            try {
+                configureExtras(b); // reloads the audio handler with the BT SCO mic
+                Log.i(TAG, "P50: audio reloaded for BT SCO microphone");
+            } catch (Exception e) {
+                Log.w(TAG, "P50: audio reload failed: " + e);
             }
         }
     };
@@ -570,6 +591,10 @@ public class MumlaService extends HumlaService implements
         // IW2DPO 18-12-2026-1: the BT microphone (PTT/keys + audio) is used only when the
         // Bluetooth option is enabled. Disabled -> POC speaker, POC mic, BT PTT ignored.
         AudioRoute.setBuiltInOnly(!mSettings.isBluetoothScoEnabled());
+        // IW2DPO 20-12-2026-1: HYTERA P50 PRO only -> TX forced from the BT SCO microphone.
+        AudioRoute.setForceBtScoMic(mSettings.isBluetoothScoEnabled() && AudioRoute.isHyteraDevice());
+        Log.i(TAG, "Device: " + AudioRoute.deviceDescription()
+                + " forceBtScoMic=" + AudioRoute.isForceBtScoMic());
         if (mSettings.isBluetoothScoEnabled()) {
             mBtPttMic.start();
         }
@@ -622,6 +647,7 @@ public class MumlaService extends HumlaService implements
             unregisterReceiver(mBtScoStateReceiver);
         } catch (IllegalArgumentException ignored) {
         }
+        AudioRoute.releaseBtScoCommunication(this); // IW2DPO 20-12-2026-1: Hytera P50
         MicGate.open(); // IW2DPO
         if (mLocalTonePlayer != null) { // IW2DPO
             mLocalTonePlayer.release();
@@ -795,6 +821,7 @@ public class MumlaService extends HumlaService implements
     private void applyBluetoothOption() {
         final boolean enabled = isBluetoothOptionEnabled();
         AudioRoute.setBuiltInOnly(!enabled);
+        AudioRoute.setForceBtScoMic(enabled && AudioRoute.isHyteraDevice()); // 20-12-2026-1 P50
         if (mBtPttMic != null) {
             if (enabled) {
                 mBtPttMic.start();
@@ -804,6 +831,8 @@ public class MumlaService extends HumlaService implements
         }
         if (!enabled) {
             mBtScoHandler.removeCallbacks(mBtScoRestoreRunnable);
+            mBtScoHandler.removeCallbacks(mP50AudioReloadRunnable);
+            AudioRoute.releaseBtScoCommunication(this); // IW2DPO 20-12-2026-1: Hytera P50
             final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
             if (am != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 // Android 12+: do not leave the BT headset as communication device.

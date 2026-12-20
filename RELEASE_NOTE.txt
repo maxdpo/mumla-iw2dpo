@@ -1,60 +1,59 @@
-What to do next :
-- DONE set as default debouncing as active and at 100 mSec
-- DONE reduce the default local tones at 7% or better change the whole range
-- DONE create a DOC folder for general documentation
-- DONE create a POP UP WINDOWS if PTT KEY is not setted
-- DONE add server stored in a file for avoid add server every APP Update (three dots export/import)
-- DONE add TX TIMEOUT menu
-- DONE (25-11-2026-1) : BUG on Bluettoth connection. On POC HIRO if the POC loose the connection with
-  the UNIWA external bluettoth microphone (bcause of the distance) the the microphone
-  is back close to the POC it is necessary to re-enable the Bluetooth flag.
-  Is seems that when the BT connection is lost the BT FLAG is automatically disabled.
-  See TELEGRAM video from PAOLO
-- DONE Script .bat for uninstall and rinstall APP
-  Include the uninstall of the old APP name
-- DONE (07-12-2026-1) When a new app starts for the first time the database
-  should be loaded automatically.
-
-
 - TODO add switch for change servers on HYTERA P50
-
-- TODO ONLY FOR HYTERA P50
-Accade che se si fanno convivere più app 
-(sono almeno 5) per
-comunicazione come ad esempio P50_Hytalk_V3.2.00.070
-e MUMLA quando si preme il PTT laterale si apre sempre
-l'APP Hytalk che manda in trasmissione il POC
-qualunque sia la schermata visualizzata.
-Creami una APP dedicata alla gestione del PTT
-che lavori a monte di tutte le altre e che
-conceda il PTT solo alla APP visualizzata
-a monitor nel momento in cui viene premuto
-escludento la trasmissione delle altre app.
-Considera che in TX ci deve andare sempre e solo
-una app alla volta quella visibile a schermo
-Attenzione : è da notare che l'app nativa
-P50_Hytalk_V3.2.00.070 prende il controllo
-del tasto PTT e qualsiasi APP tu stia visualizzando
-se viene premuto il PTT si apre Hytalk
-in trasmissione con priorità su tutto.
-Questo prompt deve risolvere il problema
-sul HYTERA P50pro senza impedire il funzionamento
-su altri POC come è stato fino ad ora.
-
 - BUG : when someone talk for a long time the
   display light goes off instead of stay awake
 
-
-Version is stored here :
-".......\app\src\main\res\values\strings_notranslate.xml"
-
-In case a MERGE is done perform these three steps for SYNC
-Android studio :
+In case a MERGE is done perform these three steps for SYNC Android studio :
 Opne Android studio and then choose :
 
 - File → Sync Project with Gradle Files
 - Build → Select Build Variant, to check it was set to betaDebug
 - Build → Generate App Bundles or APKs → Generate APKs
+
+
+Version 20-12-2026-2 (branch "master") "VER : 20-12-2026-2" HYTERA P50 PRO BLUETOOTH TX, SECOND FIX
+20-12-2026-1 did not fix the P50 (TX still from the POC microphone).
+Real cause: on Android 12 the Bluetooth SCO link (the only path for the BT microphone)
+is given ONLY to the app that OWNS the audio mode, i.e. the last app that called
+setMode(MODE_IN_COMMUNICATION). On the P50 the Hytera PoC app (Hytalk) runs in the
+background and keeps that mode, so Android ignored Mumlah's SCO request: RX still reached
+the BT speaker as media (A2DP), the PTT works over SPP, but the capture stayed on the POC
+mic. Other POCs and phones have no such resident app, so there the request is granted.
+The 20-12-2026-1 code called setMode only if the mode was not already IN_COMMUNICATION:
+with Hytalk holding it, Mumlah never became the owner. It also asked for SCO only if the
+BT mic was already listed, which on the P50 it is not until SCO is up.
+Fix (Hytera only, all other devices unchanged):
+ - setMode(MODE_IN_COMMUNICATION) ALWAYS called -> Mumlah becomes the mode owner
+ - then setCommunicationDevice(BT SCO) (Android 12) / startBluetoothSco, BEFORE looking
+   for the BT SCO mic
+ - repeated at every PTT press (Hytalk may take the mode back), BT SCO mic re-applied
+ - Hytera detection fixed: the P50 Pro reports "HYT-P50_Pro" / "HYT-P50 Pro" (no
+   "Hytera" in its name), so 20-12-2026-1 did not even recognise it as a Hytera
+Diagnostics in logcat (tags se.lublin.humla.*, AudioRoute):
+ "P50 claim(...): modeBefore=3 ... commDevice=7/..." (3 = IN_COMMUNICATION, 7 = BT SCO)
+ "recording: source=7 rate=... routed to 7/... (BT SCO mic)"   <- the result that matters
+ "P50 PTT: recording routed to ..." at every PTT press.
+Files Humla: audio/AudioRoute.java, audio/AudioInput.java, protocol/AudioHandler.java,
+ HumlaService.java. Mumla: strings_notranslate.xml (VER : 20-12-2026-2).
+
+
+Version 20-12-2026-1 (branch "master") "VER : 20-12-2026-1" HYTERA P50 PRO BLUETOOTH TX BUG FIXED
+ONLY on HYTERA P50 PRO (Android 12): with the Bluetooth option ENABLED the BT
+speaker-microphone gave RX audio OK and PTT OK, but TX audio KO: the voice was still
+taken from the POC microphone. All the other POCs and phones worked.
+Cause: Humla records with AudioSource.DEFAULT in normal audio mode. On standard Android
+an active Bluetooth SCO link moves that capture to the headset microphone; the Hytera
+firmware keeps it on the radio microphone.
+Fix (only on Hytera, detected from Build manufacturer/brand/model; all other devices
+unchanged): with the Bluetooth option enabled and the BT microphone connected Mumlah
+ - sets MODE_IN_COMMUNICATION and the BT headset as communication device (Android 12)
+ - records with AudioSource.VOICE_COMMUNICATION, preferred device = BT SCO microphone
+ - plays RX on the voice-call stream, preferred device = BT SCO
+ - reloads the audio when the BT microphone comes back in range
+ - gives back the normal audio mode when the option is disabled / Mumlah stops.
+Check: adb logcat | findstr /i "P50 Device:"   -> "hytera=true forceBtScoMic=true",
+ "P50: TX forced from BT SCO mic ...", "preferred input device: 7 ok=true" (7 = BT SCO).
+Files Humla: audio/AudioRoute.java, protocol/AudioHandler.java, HumlaService.java.
+Files Mumla: service/MumlaService.java, strings_notranslate.xml (VER : 20-12-2026-1).
 
 
 Version 18-12-2026-1 (branch "master") "VER : 18-12-2026-1" BLUETOOTH OPTION DISABLED BUG FIXED
