@@ -203,12 +203,30 @@ public class MumlaService extends HumlaService implements
                 }
             }
         }
+
+        // IW2DPO 20-12-2026-3: Hytera P50, BT headset switched off / out of range: give the
+        // voice-communication mode back at once and rebuild the audio as normal (POC
+        // speaker/mic), so RX and the local tones work as without Bluetooth.
+        @Override
+        public void onAudioDevicesRemoved(AudioDeviceInfo[] removedDevices) {
+            for (AudioDeviceInfo d : removedDevices) {
+                if (d.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
+                        && AudioRoute.isForceBtScoMic()) {
+                    Log.i(TAG, "P50: BT headset gone -> normal audio");
+                    AudioRoute.releaseBtScoCommunication(MumlaService.this);
+                    mBtScoHandler.removeCallbacks(mP50AudioReloadRunnable);
+                    mBtScoHandler.postDelayed(mP50AudioReloadRunnable, P50_AUDIO_RELOAD_DELAY_MS);
+                    return;
+                }
+            }
+        }
     };
     /** IW2DPO 20-12-2026-1: Hytera P50, reload Humla audio (TX from the BT SCO mic). */
     private static final long P50_AUDIO_RELOAD_DELAY_MS = 2500;
     private final Runnable mP50AudioReloadRunnable = new Runnable() {
         @Override
         public void run() {
+            // 20-12-2026-3: also used when the BT headset is gone (back to normal audio)
             if (!AudioRoute.isForceBtScoMic() || !isSynchronized()) return;
             Bundle b = new Bundle();
             b.putBoolean(HumlaService.EXTRAS_BLUETOOTH_ALLOWED, true);
@@ -1237,7 +1255,13 @@ public class MumlaService extends HumlaService implements
      * come out of the Bluetooth speaker exactly like the RX audio.
      */
     private boolean useVoiceCallToneRoute() {
-        return mSettings.isHandsetMode() || isBluetoothScoActive();
+        // IW2DPO 20-12-2026-3: the Bluetooth route only if the Bluetooth option is enabled AND
+        // a BT headset is really connected. A stale "SCO on" state (seen on the Hytera P50
+        // after the BT headset was switched off) sent the tones to the voice-call route /
+        // earpiece, where they were not heard.
+        return mSettings.isHandsetMode()
+                || (!AudioRoute.isBuiltInOnly() && AudioRoute.isBtScoAvailable(this)
+                    && isBluetoothScoActive());
     }
 
     /** IW2DPO 19-11-2026-3: true if Bluetooth SCO (headset audio) is currently active. */
