@@ -20,10 +20,4 @@
         android:textSize="20sp"
         android:layout_marginBottom="16dp"/>
 
-    <TextView
-        android:text="@string/pressKeyInfo"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textSize="16sp"/>
-
 </LinearLayout>

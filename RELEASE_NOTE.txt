@@ -13,6 +13,10 @@ Opne Android studio and then choose :
 RELEASE NOTES (summary, max 3 lines per version - newest first)
 ==============================================================
 
+21-12-2026-1 (master) PTT / Vol-up / Vol-down key dialog: automatic save, "OK" removed.
+  The first key pressed is shown for 2 seconds, then saved and the window closes (other
+  keys ignored, Back = cancel). Text "The app must be open to use this..." removed.
+
 20-12-2026-3 (master) HYTERA P50 only: local tones lost after using the BT microphone.
   The voice-call mode is now taken only if a BT headset is really connected; when it is
   switched off the normal audio comes back at once. Tones use BT only with a real headset.
