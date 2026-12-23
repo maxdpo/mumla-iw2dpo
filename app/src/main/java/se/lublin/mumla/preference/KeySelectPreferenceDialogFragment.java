@@ -15,6 +15,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.preference.PreferenceDialogFragmentCompat;
 
 import se.lublin.mumla.R;
+import se.lublin.mumla.Settings;
 import se.lublin.mumla.service.BluetoothPttMic;
 
 public class KeySelectPreferenceDialogFragment extends PreferenceDialogFragmentCompat implements OnKeyListener {
@@ -74,8 +75,11 @@ public class KeySelectPreferenceDialogFragment extends PreferenceDialogFragmentC
         if (messageView != null && message != null && message.length() > 0) {
             messageView.setText(message);
         }
+        // IW2DPO 23-12-2026-1: Hytera P50 Pro only, show the default PTT key (F2)
+        final int defaultKey = Settings.PREF_PUSH_KEY.equals(preference.getKey())
+                && Settings.isHyteraP50Pro() ? Settings.DEFAULT_PUSH_KEY_P50_PRO : 0;
         mCurrentValue = requireNonNull(preference.getSharedPreferences())
-                .getInt(preference.getKey(), 0);
+                .getInt(preference.getKey(), defaultKey);
         updateValueView();
 
         // IW2DPO 19-11-2026-2: keys of a Bluetooth speaker-microphone (AVRCP media keys)

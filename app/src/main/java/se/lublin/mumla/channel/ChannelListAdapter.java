@@ -53,6 +53,7 @@ import se.lublin.humla.model.Server;
 import se.lublin.humla.model.TalkState;
 import se.lublin.humla.util.HumlaDisconnectedException;
 import se.lublin.mumla.R;
+import se.lublin.mumla.Settings;
 import se.lublin.mumla.db.MumlaDatabase;
 import se.lublin.mumla.drawable.CircleDrawable;
 import se.lublin.mumla.service.MumlaService;
@@ -66,6 +67,10 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     // Set particular bits to make the integer-based model item ids unique.
     public static final long CHANNEL_ID_MASK = (0x1L << 32);
     public static final long USER_ID_MASK = (0x1L << 33);
+
+    /** IW2DPO 21-12-2026-2: names in the list 30% bigger, only on the Hytera P50 Pro. */
+    private static final float P50_PRO_NAME_SCALE = 1.3f;
+    private static final boolean IS_HYTERA_P50_PRO = Settings.isHyteraP50Pro();
 
     private Context mContext;
     private IHumlaService mService;
@@ -559,6 +564,14 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         }
     }
 
+    /** IW2DPO 21-12-2026-2: called once per row, when the row is created. */
+    private static void enlargeNameOnP50Pro(TextView nameView) {
+        if (IS_HYTERA_P50_PRO) {
+            nameView.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                    nameView.getTextSize() * P50_PRO_NAME_SCALE);
+        }
+    }
+
     private static class UserViewHolder extends RecyclerView.ViewHolder {
         public LinearLayout mUserHolder;
         public TextView mUserName;
@@ -571,6 +584,7 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             mUserHolder = (LinearLayout) itemView.findViewById(R.id.user_row_title);
             mUserTalkHighlight = (ImageView) itemView.findViewById(R.id.user_row_talk_highlight);
             mUserName = (TextView) itemView.findViewById(R.id.user_row_name);
+            enlargeNameOnP50Pro(mUserName);
             mMoreButton = (ImageView) itemView.findViewById(R.id.user_row_more);
         }
     }
@@ -588,6 +602,7 @@ public class ChannelListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             mChannelHolder = (LinearLayout) itemView.findViewById(R.id.channel_row_title);
             mChannelExpandToggle = (ImageView) itemView.findViewById(R.id.channel_row_expand);
             mChannelName = (TextView) itemView.findViewById(R.id.channel_row_name);
+            enlargeNameOnP50Pro(mChannelName);
             mChannelUserCount = (TextView) itemView.findViewById(R.id.channel_row_count);
             mJoinButton = (ImageView) itemView.findViewById(R.id.channel_row_join);
             mMoreButton = (ImageView) itemView.findViewById(R.id.channel_row_more);

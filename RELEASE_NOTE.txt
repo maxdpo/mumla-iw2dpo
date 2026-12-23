@@ -13,6 +13,13 @@ Opne Android studio and then choose :
 RELEASE NOTES (summary, max 3 lines per version - newest first)
 ==============================================================
 
+23-12-2026-1 (master) HYTERA P50 Pro only: PTT key set to F2 automatically.
+  Used when no PTT key was saved; the "Push-to-talk key" menu is unchanged and can still
+  change it. Other radios unchanged.
+
+21-12-2026-2 (master) HYTERA P50 Pro only: bigger names (+30%) in the channel list.
+  Applies to all the user and channel names; other radios and other screens unchanged.
+
 21-12-2026-1 (master) PTT / Vol-up / Vol-down key dialog: automatic save, "OK" removed.
   The first key pressed is shown for 2 seconds, then saved and the window closes (other
   keys ignored, Back = cancel). Text "The app must be open to use this..." removed.

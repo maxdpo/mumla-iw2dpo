@@ -19,7 +19,9 @@ package se.lublin.mumla;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.view.Gravity;
+import android.view.KeyEvent;
 
 import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
@@ -27,6 +29,7 @@ import androidx.preference.PreferenceManager;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import se.lublin.humla.Constants;
@@ -57,6 +60,8 @@ public class Settings {
 
     public static final String PREF_PUSH_KEY = "talkKey";
     public static final Integer DEFAULT_PUSH_KEY = -1;
+    /** IW2DPO 23-12-2026-1: PTT key of the Hytera P50 Pro, used there when no key was saved. */
+    public static final int DEFAULT_PUSH_KEY_P50_PRO = KeyEvent.KEYCODE_F2;
 
     // IW2DPO: tasti volume configurabili (0 = nessun tasto)
     public static final String PREF_VOLUME_UP_KEY = "volumeUpKey";
@@ -291,7 +296,23 @@ public class Settings {
     }
 
     public int getPushToTalkKey() {
-        return preferences.getInt(PREF_PUSH_KEY, DEFAULT_PUSH_KEY);
+        // IW2DPO 23-12-2026-1: F2 by default on the Hytera P50 Pro only
+        return preferences.getInt(PREF_PUSH_KEY,
+                isHyteraP50Pro() ? DEFAULT_PUSH_KEY_P50_PRO : DEFAULT_PUSH_KEY);
+    }
+
+    /** IW2DPO 21-12-2026-2: the P50 Pro reports itself as "HYT-P50 Pro" / "HYT-P50_Pro". */
+    public static boolean isHyteraP50Pro() {
+        for (String name : new String[]{Build.MODEL, Build.DEVICE, Build.PRODUCT}) {
+            if (name == null) {
+                continue;
+            }
+            final String n = name.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", "");
+            if (n.contains("HYT") && n.contains("P50PRO")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public int getVolumeUpKey() {
