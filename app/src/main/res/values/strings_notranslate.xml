@@ -56,6 +56,18 @@
     <!-- IW2DPO 22-11-2026-3: INCOMING TONE -->
     <string name="incoming_tone_iw2dpo">Incoming audio beep</string>
     <string name="incoming_tone_sum_iw2dpo">Double beep (2300 Hz) when the channel becomes active (someone starts talking)</string>
+    <!-- IW2DPO 30-12-2026-1: INCOMING TONE filter (micro data interruptions) -->
+    <string name="incoming_tone_filter_iw2dpo">Incoming audio beep filter</string>
+    <string-array name="incomingToneFilterNames_iw2dpo">
+        <item>OFF</item>
+        <item>500 mSec</item>
+        <item>1000 mSec</item>
+    </string-array>
+    <string-array name="incomingToneFilterValues_iw2dpo">
+        <item>0</item>
+        <item>500</item>
+        <item>1000</item>
+    </string-array>
     <string-array name="txTimeoutNames_iw2dpo">
         <item>OFF</item>
         <item>1 MIN</item>
@@ -68,7 +80,7 @@
         <item>120</item>
         <item>300</item>
     </string-array>
-    <string name="drawer_version_iw2dpo">VER : 23-12-2026-1</string>
+    <string name="drawer_version_iw2dpo">VER : 30-12-2026-1</string>
     <!-- IW2DPO 07-12-2026-2: fixed English texts (not translated) -->
     <string name="first_run_welcome_iw2dpo">Welcome to Mumlah</string>
     <string name="settings_iw2dpo">Settings</string>

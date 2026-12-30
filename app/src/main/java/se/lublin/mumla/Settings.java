@@ -191,6 +191,11 @@ public class Settings {
     public static final String PREF_INCOMING_TONE = "incoming_tone_enabled";
     public static final boolean DEFAULT_INCOMING_TONE = true;
 
+    /** IW2DPO 30-12-2026-1: INCOMING TONE filter in ms ("0" = OFF, "500", "1000").
+     * If the channel was free for less than this time, the tone is not played. */
+    public static final String PREF_INCOMING_TONE_FILTER = "incoming_tone_filter";
+    public static final String DEFAULT_INCOMING_TONE_FILTER = "0";
+
     /** IW2DPO: PTT release debouncing delay in ms ("0" = OFF, "100", "500"). */
     /** IW2DPO: KEYLOCK screen: "auto" (only radios with touch screen), "on", "off". */
     public static final String PREF_KEYLOCK_MODE = "keylock_mode";
@@ -520,6 +525,17 @@ public class Settings {
      * becomes active (Settings > Audio > Incoming audio beep). */
     public boolean isIncomingToneEnabled() {
         return preferences.getBoolean(PREF_INCOMING_TONE, DEFAULT_INCOMING_TONE);
+    }
+
+    /** IW2DPO 30-12-2026-1: @return INCOMING TONE filter in ms, 0 = OFF
+     * (Settings > Audio > Incoming audio beep filter). */
+    public int getIncomingToneFilterMs() {
+        try {
+            return Integer.parseInt(preferences.getString(PREF_INCOMING_TONE_FILTER,
+                    DEFAULT_INCOMING_TONE_FILTER));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     /** IW2DPO: @return PTT release debouncing delay in ms, 0 = OFF. */

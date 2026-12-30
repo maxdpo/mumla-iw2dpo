@@ -9,9 +9,14 @@ Opne Android studio and then choose :
 - Build → Select Build Variant, to check it was set to betaDebug
 - Build → Generate App Bundles or APKs → Generate APKs
 
+"C:\mumla-iw2dpo\app\build\outputs\apk\beta\debug\mumlah.apk"
 
 RELEASE NOTES (summary, max 3 lines per version - newest first)
 ==============================================================
+
+30-12-2026-1 (master) New filter on the INCOMING TONE (micro data interruptions).
+  Settings > Audio > "Incoming audio beep filter": OFF (default), 500 or 1000 mSec.
+  If the channel was free for less than this time, the double beep is not played.
 
 23-12-2026-1 (master) HYTERA P50 Pro only: PTT key set to F2 automatically.
   Used when no PTT key was saved; the "Push-to-talk key" menu is unchanged and can still

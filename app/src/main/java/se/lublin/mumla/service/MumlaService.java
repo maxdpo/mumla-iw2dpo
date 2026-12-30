@@ -161,6 +161,9 @@ public class MumlaService extends HumlaService implements
     /** IW2DPO 22-11-2026-3: sessions of the other users currently talking (RX).
      * The INCOMING TONE is played when this set goes from empty to non-empty. */
     private final java.util.Set<Integer> mIncomingTalkers = new java.util.HashSet<>();
+    /** IW2DPO 30-12-2026-1: when the channel became free (elapsedRealtime, ms), -1 = never.
+     * Used by the INCOMING TONE filter; guarded by mIncomingTalkers. */
+    private long mChannelFreeSinceMs = -1;
     /**
      * IW2DPO 25-11-2026-1: BLUETOOTH OPTION KEPT ENABLED.
      * Before, the Bluetooth checkbox only reflected the momentary SCO state: when the BT
@@ -390,7 +393,10 @@ public class MumlaService extends HumlaService implements
 
         @Override
         public void onDisconnected(HumlaException e) {
-            synchronized (mIncomingTalkers) { mIncomingTalkers.clear(); } // IW2DPO 22-11-2026-3
+            synchronized (mIncomingTalkers) { // IW2DPO 22-11-2026-3
+                mIncomingTalkers.clear();
+                mChannelFreeSinceMs = -1; // IW2DPO 30-12-2026-1: new connection = new activity
+            }
             // IW2DPO: an unexpected drop from the last used server, with automatic
             // connect/reconnect enabled -- keep the foreground notification up (instead of
             // hiding it) so Android doesn't kill this service while the watchdog waits for
@@ -419,7 +425,7 @@ public class MumlaService extends HumlaService implements
         @Override
         public void onUserRemoved(IUser user, String reason) {
             if (user != null) {
-                synchronized (mIncomingTalkers) { mIncomingTalkers.remove(user.getSession()); }
+                removeIncomingTalker(user.getSession());
             }
         }
 
@@ -428,7 +434,7 @@ public class MumlaService extends HumlaService implements
         public void onUserJoinedChannel(IUser user, se.lublin.humla.model.IChannel newChannel,
                                         se.lublin.humla.model.IChannel oldChannel) {
             if (user != null) {
-                synchronized (mIncomingTalkers) { mIncomingTalkers.remove(user.getSession()); }
+                removeIncomingTalker(user.getSession());
             }
         }
 
@@ -1298,6 +1304,8 @@ public class MumlaService extends HumlaService implements
      * Plays 2300 Hz 90 ms, 90 ms pause, 2300 Hz 90 ms (22-11-2026-4) on the loudspeaker when the
      * channel simply becomes active, i.e. the first other user starts talking while
      * nobody else was talking. Not played for our own TX.
+     * IW2DPO 30-12-2026-1: with the filter on (500 / 1000 ms) it is not played either if the
+     * channel was free for less than the filter time (micro data interruption).
      */
     private void handleIncomingTone(IUser user, int selfSession) {
         if (user == null || user.getSession() == selfSession) {
@@ -1307,18 +1315,27 @@ public class MumlaService extends HumlaService implements
         final boolean talking = state == TalkState.TALKING
                 || state == TalkState.SHOUTING
                 || state == TalkState.WHISPERING;
+        if (!talking) {
+            removeIncomingTalker(user.getSession());
+            return;
+        }
         final boolean channelBecameActive;
+        final long pauseMs; // IW2DPO 30-12-2026-1: "T pause", -1 = first activity
         synchronized (mIncomingTalkers) {
-            if (!talking) {
-                mIncomingTalkers.remove(user.getSession());
-                return;
-            }
+            pauseMs = mChannelFreeSinceMs < 0 ? -1
+                    : SystemClock.elapsedRealtime() - mChannelFreeSinceMs;
             final boolean wasIdle = mIncomingTalkers.isEmpty();
             final boolean added = mIncomingTalkers.add(user.getSession());
             channelBecameActive = wasIdle && added;
         }
         if (!channelBecameActive || mLocalTonePlayer == null || mSettings == null
                 || !mSettings.isIncomingToneEnabled()) {
+            return;
+        }
+        // IW2DPO 30-12-2026-1: INCOMING TONE filter (0 = OFF)
+        final int filterMs = mSettings.getIncomingToneFilterMs();
+        if (filterMs > 0 && pauseMs >= 0 && pauseMs < filterMs) {
+            Log.d(TAG, "INCOMING TONE filtered: pause " + pauseMs + " ms < " + filterMs + " ms");
             return;
         }
         try {
@@ -1330,6 +1347,16 @@ public class MumlaService extends HumlaService implements
         }
         applyTonePlayerRoute();
         mLocalTonePlayer.playIncoming(mSettings.getLocalTonesVolume(), null);
+    }
+
+    /** IW2DPO 30-12-2026-1: a user is no longer talking; when nobody else is talking the
+     * channel becomes free and "T pause" of the INCOMING TONE filter starts. */
+    private void removeIncomingTalker(int session) {
+        synchronized (mIncomingTalkers) {
+            if (mIncomingTalkers.remove(session) && mIncomingTalkers.isEmpty()) {
+                mChannelFreeSinceMs = SystemClock.elapsedRealtime();
+            }
+        }
     }
 
     /** IW2DPO: original PTT release logic, run immediately or after the debounce delay. */

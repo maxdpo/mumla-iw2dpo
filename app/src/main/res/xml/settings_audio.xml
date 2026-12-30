@@ -61,6 +61,17 @@
         android:summary="@string/incoming_tone_sum_iw2dpo"
         android:title="@string/incoming_tone_iw2dpo"
         app:iconSpaceReserved="false"/>
+    <!-- IW2DPO 30-12-2026-1: no INCOMING TONE after a pause shorter than the filter -->
+    <ListPreference
+        android:dependency="incoming_tone_enabled"
+        android:defaultValue="0"
+        android:entries="@array/incomingToneFilterNames_iw2dpo"
+        android:entryValues="@array/incomingToneFilterValues_iw2dpo"
+        android:key="incoming_tone_filter"
+        android:title="@string/incoming_tone_filter_iw2dpo"
+        android:dialogTitle="@string/incoming_tone_filter_iw2dpo"
+        app:useSimpleSummaryProvider="true"
+        app:iconSpaceReserved="false"/>
     <ListPreference
         android:defaultValue="100"
         android:entries="@array/pttDebounceNames"
