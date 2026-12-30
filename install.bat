@@ -4,8 +4,9 @@ REM  install.bat - IW2DPO Mumlah installer for POC (via USB/adb)
 REM  1) finds adb.exe (this folder, PATH, Android SDK, usual folders,
 REM     and as last resort a full search on the disks)
 REM  2) runs adb.exe FROM ITS OWN FOLDER (some PCs refuse to run it elsewhere)
-REM  3) uninstalls se.lublin.mumla.beta (old) and se.lublin.mumla (new)
-REM  4) installs mumlah.apk found in the SAME folder as this file
+REM  3) uninstalls only se.lublin.mumla.beta (old package)
+REM  4) installs mumlah.apk (SAME folder as this file) as an UPDATE:
+REM     servers, Microphone volume and all the settings are kept
 REM ============================================================
 setlocal EnableExtensions
 title Mumlah installer
@@ -144,19 +145,32 @@ REM before "adb uninstall" check that the app exists on the POC,
 REM otherwise skip it (no more "Unknown package" Java exception)
 echo.
 call :uninst %OLDPKG%
-call :uninst %NEWPKG%
+REM IW2DPO 30-12-2026: %NEWPKG% is NO MORE uninstalled here: it deleted all
+REM the settings (Microphone volume back to 100%%). "install -r" keeps them.
 
 REM --- 5. install mumlah.apk (full path, adb runs from its folder) -
 echo.
 echo Installing mumlah.apk ...
 set "PB_ARGS=install -r "%APK%""
 call :progress "mumlah.apk"
-if errorlevel 1 (
-    echo.
-    echo ERROR: installation FAILED. See the message above.
-    pause
-    exit /b 1
-)
+if not errorlevel 1 goto install_ok
+REM IW2DPO 30-12-2026: uninstall ONLY if Android refuses the update, and ask first
+if not defined PB_REFUSED goto install_failed
+echo.
+echo WARNING: this APK cannot update the installed Mumlah (different key or older version).
+echo It must be uninstalled first: ALL the settings on the POC will be LOST.
+set "PB_YES="
+set /p "PB_YES=Type YES to uninstall it, or press ENTER to stop: "
+if /i not "%PB_YES%"=="YES" goto install_failed
+call :uninst %NEWPKG%
+call :progress "mumlah.apk"
+if not errorlevel 1 goto install_ok
+:install_failed
+echo.
+echo ERROR: installation FAILED. See the message above.
+pause
+exit /b 1
+:install_ok
 
 REM --- 6. IW2DPO 07-12-2026-1: "All files access" for the automatic
 REM        import of Download\mumla-servers.json at the first start.
@@ -228,6 +242,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "%PB_PS%"
 set "PB_RC=%errorlevel%"
 type "%PB_LOG%" 2>nul
 type "%PB_LOG%.err" 2>nul
+set "PB_REFUSED="
+findstr /c:"INSTALL_FAILED_UPDATE_INCOMPATIBLE" /c:"INSTALL_FAILED_VERSION_DOWNGRADE" "%PB_LOG%" "%PB_LOG%.err" >nul 2>&1
+if not errorlevel 1 set "PB_REFUSED=1"
 del "%PB_LOG%" "%PB_LOG%.err" >nul 2>&1
 exit /b %PB_RC%
 

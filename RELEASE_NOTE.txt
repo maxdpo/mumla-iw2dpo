@@ -14,6 +14,10 @@ Opne Android studio and then choose :
 RELEASE NOTES (summary, max 3 lines per version - newest first)
 ==============================================================
 
+Tool 30-12-2026 install.bat: Mumlah is updated without uninstalling it (BUG FIXED).
+  Microphone volume and all the other settings are kept when a new version is installed.
+  It is uninstalled only if Android refuses the update, and only after typing YES.
+
 30-12-2026-1 (master) New filter on the INCOMING TONE (micro data interruptions).
   Settings > Audio > "Incoming audio beep filter": OFF (default), 500 or 1000 mSec.
   If the channel was free for less than this time, the double beep is not played.
