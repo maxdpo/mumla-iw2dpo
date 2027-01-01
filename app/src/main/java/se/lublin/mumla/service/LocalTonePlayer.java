@@ -103,6 +103,84 @@ public class LocalTonePlayer {
         mPreferredDevice = device;
     }
 
+    /**
+     * IW2DPO 01-01-2027-1: SPEAKER ROUTE KEEPER (silent looping track).
+     *
+     * Bluetooth option of Mumlah OFF but BT headset still connected to Android: the media
+     * route of Android is the headset, while our tones are forced to the POC speaker. With
+     * nothing else playing, every tone made Android switch the output headset -> speaker, and
+     * Android mutes the output for some hundred ms during a switch: READY TO TALK (160 ms) was
+     * truncated or completely lost. A silent track, with the same attributes and the same
+     * forced device as the tones, keeps the speaker route open: no switch when PTT is pressed.
+     */
+    private AudioTrack mRouteKeeper;
+    private int mRouteKeeperUsage;
+    private int mRouteKeeperDeviceId;
+
+    /**
+     * Starts / stops the speaker route keeper; does nothing if it is already as requested.
+     * Uses the usage and the device set by {@link #setHandsetMode} / {@link #setPreferredDevice}.
+     */
+    public synchronized void setRouteKeeperEnabled(boolean enabled) {
+        final AudioDeviceInfo device = mPreferredDevice;
+        if (!enabled || device == null
+                || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) {
+            stopRouteKeeper();
+            return;
+        }
+        final int usage = mUsage;
+        if (mRouteKeeper != null && mRouteKeeperUsage == usage
+                && mRouteKeeperDeviceId == device.getId()
+                && mRouteKeeper.getPlayState() == AudioTrack.PLAYSTATE_PLAYING) {
+            return;
+        }
+        stopRouteKeeper();
+        AudioTrack track = null;
+        try {
+            final short[] silence = new short[SAMPLE_RATE]; // 1 s, looped
+            track = createTrack(usage, silence.length);
+            final boolean ok = track.setPreferredDevice(device);
+            track.write(silence, 0, silence.length);
+            track.setLoopPoints(0, silence.length, -1);
+            track.play();
+            mRouteKeeper = track;
+            mRouteKeeperUsage = usage;
+            mRouteKeeperDeviceId = device.getId();
+            Log.i(TAG, "speaker route keeper ON: device type " + device.getType() + " ok=" + ok);
+        } catch (Exception e) {
+            Log.w(TAG, "speaker route keeper not started", e);
+            if (track != null) track.release();
+        }
+    }
+
+    private void stopRouteKeeper() {
+        if (mRouteKeeper == null) return;
+        try {
+            mRouteKeeper.stop();
+        } catch (IllegalStateException ignored) {
+        }
+        mRouteKeeper.release();
+        mRouteKeeper = null;
+        Log.i(TAG, "speaker route keeper OFF");
+    }
+
+    /** Static mono PCM 16 bit track (API 21 constructor: minSdk 21, Builder needs API 23). */
+    private static AudioTrack createTrack(int usage, int samples) {
+        return new AudioTrack(
+                new AudioAttributes.Builder()
+                        .setUsage(usage)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                new AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(SAMPLE_RATE)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                        .build(),
+                samples * 2,
+                AudioTrack.MODE_STATIC,
+                AudioManager.AUDIO_SESSION_ID_GENERATE);
+    }
+
     /** @param handsetMode true to play on the voice-call stream (earpiece), like RX audio. */
     public void setHandsetMode(boolean handsetMode) {
         mUsage = handsetMode ? AudioAttributes.USAGE_VOICE_COMMUNICATION
@@ -184,20 +262,7 @@ public class LocalTonePlayer {
         final short[] pcm = synthesize(tones, volume, gain);
         AudioTrack track = null;
         try {
-            // API 21 constructor (minSdk 21; AudioTrack.Builder needs API 23).
-            track = new AudioTrack(
-                    new AudioAttributes.Builder()
-                            .setUsage(usage)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build(),
-                    new AudioFormat.Builder()
-                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                            .setSampleRate(SAMPLE_RATE)
-                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                            .build(),
-                    pcm.length * 2,
-                    AudioTrack.MODE_STATIC,
-                    AudioManager.AUDIO_SESSION_ID_GENERATE);
+            track = createTrack(usage, pcm.length); // same attributes as the route keeper
             final AudioDeviceInfo preferred = mPreferredDevice; // IW2DPO 18-12-2026-1
             if (preferred != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
                 track.setPreferredDevice(preferred);
@@ -246,6 +311,7 @@ public class LocalTonePlayer {
 
     /** Stops any tone and frees resources. Call from the service's onDestroy(). */
     public void release() {
+        setRouteKeeperEnabled(false); // IW2DPO 01-01-2027-1
         synchronized (mLock) {
             if (mTrack != null) {
                 try {

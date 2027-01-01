@@ -193,6 +193,7 @@ public class MumlaService extends HumlaService implements
     private final AudioDeviceCallback mBtScoDeviceCallback = new AudioDeviceCallback() {
         @Override
         public void onAudioDevicesAdded(AudioDeviceInfo[] addedDevices) {
+            updateSpeakerRouteKeeper(); // IW2DPO 01-01-2027-1
             for (AudioDeviceInfo d : addedDevices) {
                 if (d.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) {
                     Log.i(TAG, "BT SCO device back: restoring Bluetooth audio");
@@ -212,6 +213,7 @@ public class MumlaService extends HumlaService implements
         // speaker/mic), so RX and the local tones work as without Bluetooth.
         @Override
         public void onAudioDevicesRemoved(AudioDeviceInfo[] removedDevices) {
+            updateSpeakerRouteKeeper(); // IW2DPO 01-01-2027-1
             for (AudioDeviceInfo d : removedDevices) {
                 if (d.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
                         && AudioRoute.isForceBtScoMic()) {
@@ -826,6 +828,7 @@ public class MumlaService extends HumlaService implements
         // IW2DPO 25-11-2026-1: re-enable Bluetooth audio after (re)connection, server
         // change or POC power on, if the user had enabled the Bluetooth option.
         scheduleBluetoothScoRestore();
+        updateSpeakerRouteKeeper(); // IW2DPO 01-01-2027-1
     }
 
     /** IW2DPO 18-12-2026-1: true if the user enabled the Bluetooth option (saved). */
@@ -868,6 +871,7 @@ public class MumlaService extends HumlaService implements
         } else {
             scheduleBluetoothScoRestore();
         }
+        updateSpeakerRouteKeeper(); // IW2DPO 01-01-2027-1
         Log.i(TAG, "Bluetooth option " + (enabled ? "ENABLED" : "DISABLED (POC speaker/mic only)"));
     }
 
@@ -877,6 +881,37 @@ public class MumlaService extends HumlaService implements
         final boolean voiceCall = useVoiceCallToneRoute();
         mLocalTonePlayer.setHandsetMode(voiceCall);
         mLocalTonePlayer.setPreferredDevice(AudioRoute.builtInOutput(this, voiceCall));
+    }
+
+    /**
+     * IW2DPO 01-01-2027-1: BUG FIX "READY TO TALK truncated / absent after disabling the
+     * Bluetooth option in Mumlah" (OK if Bluetooth was switched off in Android).
+     * Option OFF + BT headset still connected to Android + connected to a server: keep the
+     * POC speaker route open, see {@link LocalTonePlayer#setRouteKeeperEnabled}.
+     * In any other case the keeper is off (no battery use).
+     */
+    private void updateSpeakerRouteKeeper() {
+        if (mLocalTonePlayer == null || mSettings == null) return;
+        applyTonePlayerRoute();
+        mLocalTonePlayer.setRouteKeeperEnabled(
+                AudioRoute.isBuiltInOnly() && isConnected() && isBluetoothOutputPresent());
+    }
+
+    /** IW2DPO 01-01-2027-1: true if Android has any Bluetooth audio output connected. */
+    private boolean isBluetoothOutputPresent() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return false;
+        final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am == null) return false;
+        for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+            final int type = d.getType();
+            if (type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+                    || type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
+                    || type == AudioDeviceInfo.TYPE_BLE_HEADSET
+                    || type == AudioDeviceInfo.TYPE_BLE_SPEAKER) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** IW2DPO 25-11-2026-1: restore SCO shortly (lets the BT stack settle). */
@@ -923,6 +958,7 @@ public class MumlaService extends HumlaService implements
     @Override
     public void onConnectionDisconnected(HumlaException e) {
         super.onConnectionDisconnected(e);
+        updateSpeakerRouteKeeper(); // IW2DPO 01-01-2027-1: not connected -> off
         try {
             unregisterReceiver(mTalkReceiver);
         } catch (IllegalArgumentException iae) {
@@ -973,6 +1009,7 @@ public class MumlaService extends HumlaService implements
                 changedExtras.putInt(HumlaService.EXTRAS_AUDIO_STREAM, mSettings.isHandsetMode() ?
                                      AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC);
                 if (mBtPttMic != null) mBtPttMic.updateAudioStream(); // IW2DPO 19-11-2026-2
+                updateSpeakerRouteKeeper(); // IW2DPO 01-01-2027-1: speaker <-> earpiece
                 break;
             case Settings.PREF_THRESHOLD:
                 changedExtras.putFloat(HumlaService.EXTRAS_DETECTION_THRESHOLD,
