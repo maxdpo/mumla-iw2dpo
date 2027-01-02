@@ -14,6 +14,10 @@ Opne Android studio and then choose :
 RELEASE NOTES (summary, max 3 lines per version - newest first)
 ==============================================================
 
+02-01-2027-1 (master) READY TO TALK still cut after Bluetooth OFF in Mumlah: second fix.
+  The audio is rebuilt again when the Bluetooth link is really closed (about 2 seconds).
+  One-Way audio: no longer cuts the local tones, and enabling it now works without reconnect.
+
 01-01-2027-1 (master) READY TO TALK truncated or absent after disabling Bluetooth in Mumlah.
   With the BT headset still connected to Android, the POC speaker route is now kept open:
   the local tones are no longer cut. Active only in this case; nothing else changed.

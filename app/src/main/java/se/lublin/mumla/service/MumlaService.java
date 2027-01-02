@@ -243,6 +243,43 @@ public class MumlaService extends HumlaService implements
             }
         }
     };
+    /**
+     * IW2DPO 02-01-2027-1: Bluetooth option just disabled. The audio is rebuilt at once, but at
+     * that moment the SCO link is still closing and READY TO TALK stayed truncated / absent
+     * until the audio was rebuilt again (e.g. by changing One-Way audio). So rebuild it once
+     * more, when SCO is really down and we are not transmitting.
+     */
+    private static final long BT_OFF_AUDIO_RELOAD_DELAY_MS = 1500;
+    private static final long BT_OFF_AUDIO_RELOAD_RETRY_MS = 500;
+    private static final int BT_OFF_SCO_MAX_WAITS = 10;
+    private int mBtOffScoWaits = 0;
+    private final Runnable mBtOffAudioReloadRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (isBluetoothOptionEnabled() || !isConnected() || !isSynchronized()) return;
+            if (isTalking() || mLocalTonesPlaying > 0) {
+                mBtScoHandler.postDelayed(this, BT_OFF_AUDIO_RELOAD_RETRY_MS);
+                return;
+            }
+            if (isBluetoothScoActive() && mBtOffScoWaits < BT_OFF_SCO_MAX_WAITS) {
+                mBtOffScoWaits++;
+                mBtScoHandler.postDelayed(this, BT_OFF_AUDIO_RELOAD_RETRY_MS);
+                return;
+            }
+            Bundle b = new Bundle();
+            b.putBoolean(HumlaService.EXTRAS_BLUETOOTH_ALLOWED, false);
+            try {
+                if (mLocalTonePlayer != null) mLocalTonePlayer.setRouteKeeperEnabled(false);
+                configureExtras(b);
+                final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+                Log.i(TAG, "Bluetooth option off: audio rebuilt, SCO waits=" + mBtOffScoWaits
+                        + (am == null ? "" : " " + AudioRoute.describe(am)));
+            } catch (Exception e) {
+                Log.w(TAG, "Bluetooth option off: audio reload failed: " + e);
+            }
+            updateSpeakerRouteKeeper(); // restarted on the clean route
+        }
+    };
     /** Restore also after an SCO drop (e.g. BT accessory out of range). */
     private final BroadcastReceiver mBtScoStateReceiver = new BroadcastReceiver() {
         @Override
@@ -847,6 +884,11 @@ public class MumlaService extends HumlaService implements
      */
     private void applyBluetoothOption() {
         final boolean enabled = isBluetoothOptionEnabled();
+        mBtScoHandler.removeCallbacks(mBtOffAudioReloadRunnable); // IW2DPO 02-01-2027-1
+        if (!enabled) {
+            mBtOffScoWaits = 0;
+            mBtScoHandler.postDelayed(mBtOffAudioReloadRunnable, BT_OFF_AUDIO_RELOAD_DELAY_MS);
+        }
         AudioRoute.setBuiltInOnly(!enabled);
         AudioRoute.setForceBtScoMic(enabled && AudioRoute.isHyteraDevice()); // 20-12-2026-1 P50
         if (mBtPttMic != null) {
